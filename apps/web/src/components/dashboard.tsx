@@ -2,7 +2,6 @@
 
 import {
   AlertTriangle,
-  ArrowUpRight,
   Download,
   FileCode2,
   FolderSearch,
@@ -19,7 +18,6 @@ import { useEffect, useMemo, useState } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   type AssetType,
   type ExtractedAsset,
@@ -34,7 +32,8 @@ import {
   runUploadScan,
 } from "@/lib/api";
 
-type TabId = "overview" | "new-scan" | "surface" | "findings" | "reports";
+type TabId = "overview" | "new-scan" | "surface" | "findings";
+type ScanMode = "snippet" | "upload" | "browser";
 
 interface DashboardProps {
   operatorName: string;
@@ -49,12 +48,13 @@ export async function loadUser(id) {
 
 export function Dashboard({ operatorName }: DashboardProps) {
   const [tab, setTab] = useState<TabId>("overview");
+  const [scanMode, setScanMode] = useState<ScanMode>("snippet");
   const [scans, setScans] = useState<ScanListItem[]>([]);
   const [activeScan, setActiveScan] = useState<ScanResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [modeFilter, setModeFilter] = useState<"all" | "snippet" | "upload" | "browser">("all");
+  const [modeFilter, setModeFilter] = useState<"all" | ScanMode>("all");
 
   // New Scan form state
   const [snippetName, setSnippetName] = useState("bundle.js");
@@ -89,7 +89,7 @@ export function Dashboard({ operatorName }: DashboardProps) {
 
   const handleExitWorkspace = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
-    window.location.href = "/";
+    window.location.assign("/");
   };
 
   const handleSelectScan = async (scanId: string) => {
@@ -242,24 +242,23 @@ export function Dashboard({ operatorName }: DashboardProps) {
     [
       { id: "overview", label: "Overview", icon: LayoutDashboard },
       { id: "new-scan", label: "New Scan", icon: Plus },
-      { id: "surface", label: "Attack Surface", icon: FolderSearch },
+      { id: "surface", label: "Surface", icon: FolderSearch },
       { id: "findings", label: "Findings", icon: ShieldAlert },
-      { id: "reports", label: "Reports", icon: Download },
     ];
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
-      {/* Left Sidebar */}
-      <aside className="hidden w-60 shrink-0 flex-col justify-between border-r border-border bg-card/80 p-4 lg:flex">
+      {/* Compact Left Sidebar */}
+      <aside className="hidden w-56 shrink-0 flex-col justify-between border-r border-border bg-card/60 p-4 lg:flex">
         <div className="space-y-6">
           <div className="flex items-center gap-2.5 px-2 pt-1">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/logo-transparent.png"
               alt="JSLeak Hunter"
-              className="h-8 w-8 shrink-0 object-contain"
+              className="h-7 w-7 shrink-0 object-contain"
             />
-            <span className="text-sm font-bold tracking-tight">JSLeak Hunter</span>
+            <span className="text-sm font-semibold tracking-tight">JSLeak Hunter</span>
           </div>
 
           <nav className="space-y-1">
@@ -271,9 +270,9 @@ export function Dashboard({ operatorName }: DashboardProps) {
                   key={item.id}
                   type="button"
                   onClick={() => setTab(item.id)}
-                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                  className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
                     active
-                      ? "bg-primary text-primary-foreground shadow-sm"
+                      ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   }`}
                 >
@@ -285,8 +284,10 @@ export function Dashboard({ operatorName }: DashboardProps) {
           </nav>
         </div>
 
-        <div className="flex items-center justify-between rounded-xl border border-border bg-background/50 px-3 py-2">
-          <span className="truncate text-xs font-semibold">{operatorName}</span>
+        <div className="flex items-center justify-between border-t border-border pt-3">
+          <span className="truncate px-1 text-xs font-medium text-muted-foreground">
+            {operatorName}
+          </span>
           <button
             type="button"
             onClick={() => void handleExitWorkspace()}
@@ -299,30 +300,53 @@ export function Dashboard({ operatorName }: DashboardProps) {
         </div>
       </aside>
 
-      {/* Main Content */}
+      {/* Main Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 border-b border-border bg-card/75 px-4 py-3 backdrop-blur-md lg:px-6">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
-            <div className="relative flex-1 sm:max-w-sm">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        {/* Top Bar */}
+        <header className="sticky top-0 z-20 border-b border-border bg-background/85 px-4 py-3 backdrop-blur-md lg:px-8">
+          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
+            <div className="relative flex-1 sm:max-w-xs">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search scans, routes, or rules..."
-                className="w-full rounded-full border border-border bg-background/80 py-1.5 pl-9 pr-4 text-sm outline-none focus:border-primary"
+                placeholder="Search..."
+                className="w-full rounded-lg border border-border bg-card py-1.5 pl-8 pr-3 text-sm outline-none focus:border-primary"
               />
             </div>
 
             <div className="flex items-center gap-2">
+              {activeScan && (
+                <>
+                  <a
+                    href={reportDownloadUrl(activeScan.scan_id, "json")}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <Button variant="outline" size="sm" className="hidden sm:inline-flex">
+                      <Download className="h-3.5 w-3.5" /> JSON
+                    </Button>
+                  </a>
+                  <a
+                    href={reportDownloadUrl(activeScan.scan_id, "html")}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <Button variant="outline" size="sm" className="hidden sm:inline-flex">
+                      <Download className="h-3.5 w-3.5" /> HTML
+                    </Button>
+                  </a>
+                </>
+              )}
               <ThemeToggle />
-              <Button size="sm" className="rounded-full" onClick={() => setTab("new-scan")}>
-                <Plus className="h-3.5 w-3.5" />
-                <span>New Scan</span>
+              <Button size="sm" onClick={() => setTab("new-scan")}>
+                <Plus className="h-3.5 w-3.5" /> New Scan
               </Button>
             </div>
           </div>
 
+          {/* Mobile Nav */}
           <div className="mt-2.5 flex gap-1 overflow-x-auto lg:hidden">
             {navItems.map((item) => (
               <Button
@@ -330,7 +354,6 @@ export function Dashboard({ operatorName }: DashboardProps) {
                 size="sm"
                 variant={tab === item.id ? "default" : "ghost"}
                 onClick={() => setTab(item.id)}
-                className="rounded-full"
               >
                 {item.label}
               </Button>
@@ -338,9 +361,9 @@ export function Dashboard({ operatorName }: DashboardProps) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 p-4 lg:p-6">
+        <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 p-4 lg:p-8">
           {error && (
-            <div className="flex items-center gap-2 rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-500">
+            <div className="flex items-center gap-2 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-400">
               <AlertTriangle className="h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -348,319 +371,280 @@ export function Dashboard({ operatorName }: DashboardProps) {
 
           {tab === "overview" && (
             <div className="space-y-6">
-              <Card className="rounded-2xl border-border/80 shadow-sm">
-                <CardContent className="p-6">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-lg font-semibold tracking-tight">
-                      Welcome, {operatorName}
-                    </h2>
-                    {activeScan && (
-                      <Badge variant="muted" className="rounded-full">
-                        {activeScan.target}
-                      </Badge>
-                    )}
-                  </div>
+              {/* Header + Active Target */}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h1 className="text-lg font-semibold tracking-tight">Overview</h1>
+                {activeScan && (
+                  <span className="text-xs text-muted-foreground">
+                    Active: <code className="text-foreground">{activeScan.target}</code>
+                  </span>
+                )}
+              </div>
 
-                  <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <div className="rounded-xl border border-border bg-background/60 p-4">
-                      <div className="text-xs font-medium text-muted-foreground">Files</div>
-                      <div className="mt-1 text-2xl font-bold">
-                        {activeScan ? activeScan.summary.unique_files : 0}
-                      </div>
-                    </div>
-                    <div className="rounded-xl border border-border bg-background/60 p-4">
-                      <div className="text-xs font-medium text-muted-foreground">Assets</div>
-                      <div className="mt-1 text-2xl font-bold">
-                        {activeScan ? activeScan.summary.total_assets : 0}
-                      </div>
-                    </div>
-                    <div className="rounded-xl border border-border bg-background/60 p-4">
-                      <div className="text-xs font-medium text-muted-foreground">Sensitive</div>
-                      <div className="mt-1 text-2xl font-bold text-red-500">
-                        {activeScan ? activeScan.summary.likely_sensitive_count : 0}
-                      </div>
-                    </div>
-                    <div className="rounded-xl border border-border bg-background/60 p-4">
-                      <div className="text-xs font-medium text-muted-foreground">Review</div>
-                      <div className="mt-1 text-2xl font-bold text-amber-500">
-                        {activeScan ? activeScan.summary.review_needed_count : 0}
-                      </div>
-                    </div>
+              {/* Minimal 4-Column Metric Strip */}
+              <div className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+                <div className="p-4">
+                  <div className="text-xs text-muted-foreground">Files</div>
+                  <div className="mt-1 text-2xl font-semibold">
+                    {activeScan ? activeScan.summary.unique_files : 0}
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+                <div className="p-4">
+                  <div className="text-xs text-muted-foreground">Assets</div>
+                  <div className="mt-1 text-2xl font-semibold">
+                    {activeScan ? activeScan.summary.total_assets : 0}
+                  </div>
+                </div>
+                <div className="p-4">
+                  <div className="text-xs text-muted-foreground">Sensitive</div>
+                  <div className="mt-1 text-2xl font-semibold text-red-400">
+                    {activeScan ? activeScan.summary.likely_sensitive_count : 0}
+                  </div>
+                </div>
+                <div className="p-4">
+                  <div className="text-xs text-muted-foreground">Review</div>
+                  <div className="mt-1 text-2xl font-semibold text-amber-400">
+                    {activeScan ? activeScan.summary.review_needed_count : 0}
+                  </div>
+                </div>
+              </div>
 
+              {/* Clean 2-Column Split: Scans Feed + Surface Summary */}
               <div className="grid gap-6 lg:grid-cols-3">
-                <Card className="rounded-2xl lg:col-span-2">
-                  <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-                    <CardTitle>Scans ({filteredScans.length})</CardTitle>
-                    <div className="flex flex-wrap gap-1">
+                <div className="rounded-xl border border-border bg-card lg:col-span-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
+                    <span className="text-sm font-medium">Scans ({filteredScans.length})</span>
+                    <div className="flex gap-1">
                       {(["all", "snippet", "upload", "browser"] as const).map((m) => (
-                        <Button
+                        <button
                           key={m}
-                          size="sm"
-                          variant={modeFilter === m ? "default" : "outline"}
+                          type="button"
                           onClick={() => setModeFilter(m)}
-                          className="h-7 rounded-full px-3 text-xs capitalize"
+                          className={`rounded-md px-2.5 py-1 text-xs capitalize transition ${
+                            modeFilter === m
+                              ? "bg-primary text-primary-foreground"
+                              : "text-muted-foreground hover:bg-muted"
+                          }`}
                         >
                           {m}
-                        </Button>
+                        </button>
                       ))}
                     </div>
-                  </CardHeader>
-                  <CardContent>
-                    {filteredScans.length === 0 ? (
-                      <p className="py-6 text-center text-sm text-muted-foreground">
-                        No scans yet.
-                      </p>
-                    ) : (
-                      <div className="divide-y divide-border">
-                        {filteredScans.map((s) => (
-                          <div
-                            key={s.scan_id}
-                            className="flex flex-wrap items-center justify-between gap-2 py-3"
-                          >
-                            <div className="min-w-0">
-                              <button
-                                type="button"
-                                onClick={() => void handleSelectScan(s.scan_id)}
-                                className="truncate font-medium text-primary hover:underline"
-                              >
-                                {s.target}
-                              </button>
-                              <div className="text-xs text-muted-foreground">
-                                {s.mode} · {s.unique_files} files · {s.total_assets} assets
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              {s.likely_sensitive_count > 0 ? (
-                                <Badge variant="danger">{s.likely_sensitive_count} sensitive</Badge>
-                              ) : (
-                                <Badge variant="muted">clean</Badge>
-                              )}
-                              {s.review_needed_count > 0 && (
-                                <Badge variant="warn">{s.review_needed_count} review</Badge>
-                              )}
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => void handleDeleteScan(s.scan_id)}
-                                aria-label={`Delete ${s.target}`}
-                              >
-                                <Trash2 className="h-4 w-4 text-muted-foreground" />
-                              </Button>
+                  </div>
+
+                  {filteredScans.length === 0 ? (
+                    <div className="p-8 text-center text-sm text-muted-foreground">
+                      No scans yet.
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-border">
+                      {filteredScans.map((s) => (
+                        <div
+                          key={s.scan_id}
+                          className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 transition hover:bg-muted/30"
+                        >
+                          <div className="min-w-0">
+                            <button
+                              type="button"
+                              onClick={() => void handleSelectScan(s.scan_id)}
+                              className="truncate text-sm font-medium text-foreground hover:underline"
+                            >
+                              {s.target}
+                            </button>
+                            <div className="text-xs text-muted-foreground">
+                              {s.mode} · {s.unique_files} files · {s.total_assets} assets
                             </div>
                           </div>
-                        ))}
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-
-                <div className="space-y-6">
-                  <Card className="rounded-2xl">
-                    <CardHeader>
-                      <CardTitle>Quick Actions</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-2">
-                      <button
-                        type="button"
-                        onClick={() => setTab("new-scan")}
-                        className="flex w-full items-center justify-between rounded-xl border border-border bg-background/60 px-3.5 py-2.5 text-left text-sm transition hover:bg-muted"
-                      >
-                        <span className="flex items-center gap-2.5 font-medium">
-                          <FileCode2 className="h-4 w-4 text-primary" /> New Scan
-                        </span>
-                        <ArrowUpRight className="h-4 w-4 text-muted-foreground" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setTab("surface")}
-                        className="flex w-full items-center justify-between rounded-xl border border-border bg-background/60 px-3.5 py-2.5 text-left text-sm transition hover:bg-muted"
-                      >
-                        <span className="flex items-center gap-2.5 font-medium">
-                          <FolderSearch className="h-4 w-4 text-primary" /> Attack Surface
-                        </span>
-                        <ArrowUpRight className="h-4 w-4 text-muted-foreground" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setTab("reports")}
-                        className="flex w-full items-center justify-between rounded-xl border border-border bg-background/60 px-3.5 py-2.5 text-left text-sm transition hover:bg-muted"
-                      >
-                        <span className="flex items-center gap-2.5 font-medium">
-                          <Download className="h-4 w-4 text-primary" /> Reports
-                        </span>
-                        <ArrowUpRight className="h-4 w-4 text-muted-foreground" />
-                      </button>
-                    </CardContent>
-                  </Card>
-
-                  <Card className="rounded-2xl">
-                    <CardHeader>
-                      <CardTitle>Surface</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                      {(
-                        [
-                          ["api_route", "API Routes"],
-                          ["url", "URLs"],
-                          ["domain", "Domains"],
-                          ["source_map", "Source Maps"],
-                        ] as const
-                      ).map(([key, label]) => {
-                        const count = assetBreakdown[key];
-                        const total = activeScan?.summary.total_assets || 1;
-                        const pct = activeScan ? Math.round((count / total) * 100) : 0;
-                        return (
-                          <div key={key} className="space-y-1">
-                            <div className="flex justify-between text-xs">
-                              <span className="text-muted-foreground">{label}</span>
-                              <span className="font-semibold">{count}</span>
-                            </div>
-                            <div className="h-2 overflow-hidden rounded-full bg-muted">
-                              <div
-                                className="h-full rounded-full bg-primary transition-all"
-                                style={{ width: `${pct}%` }}
-                              />
-                            </div>
+                          <div className="flex items-center gap-2">
+                            {s.likely_sensitive_count > 0 ? (
+                              <Badge variant="danger">{s.likely_sensitive_count} sensitive</Badge>
+                            ) : (
+                              <Badge variant="muted">clean</Badge>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => void handleDeleteScan(s.scan_id)}
+                              className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                              aria-label={`Delete ${s.target}`}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
                           </div>
-                        );
-                      })}
-                    </CardContent>
-                  </Card>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="rounded-xl border border-border bg-card">
+                  <div className="border-b border-border px-4 py-3 text-sm font-medium">
+                    Surface Breakdown
+                  </div>
+                  <div className="divide-y divide-border">
+                    {(
+                      [
+                        ["api_route", "API Routes"],
+                        ["url", "URLs"],
+                        ["domain", "Domains"],
+                        ["source_map", "Source Maps"],
+                      ] as const
+                    ).map(([key, label]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => {
+                          setAssetFilter(key);
+                          setTab("surface");
+                        }}
+                        className="flex w-full items-center justify-between px-4 py-3 text-left text-sm transition hover:bg-muted/40"
+                      >
+                        <span className="text-muted-foreground">{label}</span>
+                        <span className="font-mono font-semibold">{assetBreakdown[key]}</span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
           )}
 
           {tab === "new-scan" && (
-            <div className="grid gap-6 lg:grid-cols-2">
-              <Card className="rounded-2xl">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <FileCode2 className="h-4 w-4 text-primary" /> Snippet
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
+            <div className="mx-auto max-w-2xl space-y-4">
+              <div className="flex items-center justify-between">
+                <h1 className="text-lg font-semibold tracking-tight">New Scan</h1>
+                <div className="inline-flex rounded-lg border border-border bg-card p-1">
+                  {(
+                    [
+                      ["snippet", "Snippet", FileCode2],
+                      ["upload", "Upload", Upload],
+                      ["browser", "Browser", Globe],
+                    ] as const
+                  ).map(([mode, label, Icon]) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => setScanMode(mode)}
+                      className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition ${
+                        scanMode === mode
+                          ? "bg-primary text-primary-foreground"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      <Icon className="h-3.5 w-3.5" />
+                      <span>{label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-border bg-card p-5">
+                {scanMode === "snippet" && (
                   <form onSubmit={(e) => void handleSnippetSubmit(e)} className="space-y-3">
                     <input
-                      className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
                       value={snippetName}
                       onChange={(e) => setSnippetName(e.target.value)}
                       placeholder="bundle.js"
                     />
                     <textarea
-                      className="h-48 w-full rounded-xl border border-border bg-background p-3 font-mono text-xs"
+                      className="h-56 w-full rounded-lg border border-border bg-background p-3 font-mono text-xs outline-none focus:border-primary"
                       value={snippetCode}
                       onChange={(e) => setSnippetCode(e.target.value)}
                     />
-                    <Button type="submit" disabled={loading} className="rounded-full">
+                    <Button type="submit" disabled={loading}>
                       {loading ? "Scanning..." : "Run Scan"}
                     </Button>
                   </form>
-                </CardContent>
-              </Card>
+                )}
 
-              <div className="space-y-6">
-                <Card className="rounded-2xl">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Upload className="h-4 w-4 text-primary" /> Upload Files
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <form onSubmit={(e) => void handleUploadSubmit(e)} className="space-y-3">
-                      <input
-                        className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
-                        value={uploadLabel}
-                        onChange={(e) => setUploadLabel(e.target.value)}
-                        placeholder="Label"
-                      />
-                      <input
-                        type="file"
-                        multiple
-                        accept=".js,.mjs,.cjs,.map"
-                        onChange={(e) => setSelectedFiles(e.target.files)}
-                        className="block w-full text-sm text-muted-foreground"
-                      />
-                      <Button type="submit" disabled={loading} className="rounded-full">
-                        {loading ? "Uploading..." : "Upload & Scan"}
-                      </Button>
-                    </form>
-                  </CardContent>
-                </Card>
+                {scanMode === "upload" && (
+                  <form onSubmit={(e) => void handleUploadSubmit(e)} className="space-y-4">
+                    <input
+                      className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+                      value={uploadLabel}
+                      onChange={(e) => setUploadLabel(e.target.value)}
+                      placeholder="Target label"
+                    />
+                    <input
+                      type="file"
+                      multiple
+                      accept=".js,.mjs,.cjs,.map"
+                      onChange={(e) => setSelectedFiles(e.target.files)}
+                      className="block w-full text-sm text-muted-foreground"
+                    />
+                    <Button type="submit" disabled={loading}>
+                      {loading ? "Uploading..." : "Upload & Scan"}
+                    </Button>
+                  </form>
+                )}
 
-                <Card className="rounded-2xl">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Globe className="h-4 w-4 text-primary" /> Browser Collector
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <form onSubmit={(e) => void handleBrowserSubmit(e)} className="space-y-3">
-                      <input
-                        className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
-                        value={browserUrl}
-                        onChange={(e) => setBrowserUrl(e.target.value)}
-                        placeholder="https://app.example.test/"
-                        required
-                      />
-                      <input
-                        className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
-                        value={allowedHosts}
-                        onChange={(e) => setAllowedHosts(e.target.value)}
-                        placeholder="Allowed hosts (comma-separated)"
-                        required
-                      />
-                      <Button type="submit" disabled={loading} className="rounded-full">
-                        {loading ? "Collecting..." : "Run Browser Scan"}
-                      </Button>
-                    </form>
-                  </CardContent>
-                </Card>
+                {scanMode === "browser" && (
+                  <form onSubmit={(e) => void handleBrowserSubmit(e)} className="space-y-3">
+                    <input
+                      className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+                      value={browserUrl}
+                      onChange={(e) => setBrowserUrl(e.target.value)}
+                      placeholder="https://app.example.test/"
+                      required
+                    />
+                    <input
+                      className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+                      value={allowedHosts}
+                      onChange={(e) => setAllowedHosts(e.target.value)}
+                      placeholder="Allowed hosts (comma-separated)"
+                      required
+                    />
+                    <Button type="submit" disabled={loading}>
+                      {loading ? "Collecting..." : "Run Browser Scan"}
+                    </Button>
+                  </form>
+                )}
               </div>
             </div>
           )}
 
           {tab === "surface" && (
-            <Card className="rounded-2xl">
-              <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-                <CardTitle className="flex items-center gap-2">
-                  <FolderSearch className="h-4 w-4 text-primary" /> Attack Surface
-                </CardTitle>
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h1 className="text-lg font-semibold tracking-tight">Surface</h1>
                 <div className="flex flex-wrap gap-1">
                   {(["all", "api_route", "url", "domain", "source_map"] as const).map((t) => (
-                    <Button
+                    <button
                       key={t}
-                      size="sm"
-                      variant={assetFilter === t ? "default" : "outline"}
+                      type="button"
                       onClick={() => setAssetFilter(t)}
-                      className="rounded-full"
+                      className={`rounded-md px-2.5 py-1 text-xs transition ${
+                        assetFilter === t
+                          ? "bg-primary text-primary-foreground"
+                          : "border border-border bg-card text-muted-foreground hover:text-foreground"
+                      }`}
                     >
                       {t}
-                    </Button>
+                    </button>
                   ))}
                 </div>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {!activeScan || groupedAssets.size === 0 ? (
-                  <p className="text-sm text-muted-foreground">No assets found.</p>
-                ) : (
-                  Array.from(groupedAssets.entries()).map(([file, assets]) => (
-                    <div key={file} className="rounded-xl border border-border p-3.5">
-                      <div className="mb-2 flex items-center justify-between">
-                        <code className="text-xs font-semibold text-primary">{file}</code>
-                        <Badge variant="muted">{assets.length}</Badge>
+              </div>
+
+              {!activeScan || groupedAssets.size === 0 ? (
+                <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
+                  No assets found.
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {Array.from(groupedAssets.entries()).map(([file, assets]) => (
+                    <div key={file} className="rounded-xl border border-border bg-card">
+                      <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
+                        <code className="text-xs font-semibold">{file}</code>
+                        <span className="text-xs text-muted-foreground">{assets.length}</span>
                       </div>
-                      <div className="space-y-1.5">
+                      <div className="divide-y divide-border">
                         {assets.map((a, idx) => (
                           <div
                             key={`${a.asset_type}-${a.value}-${a.line}-${idx}`}
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/50 px-2.5 py-1.5 text-xs"
+                            className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs"
                           >
-                            <div className="flex items-center gap-2">
-                              <Badge>{a.asset_type}</Badge>
+                            <div className="flex items-center gap-2.5">
+                              <Badge variant="muted">{a.asset_type}</Badge>
                               <code className="break-all">{a.value}</code>
                             </div>
                             <span className="text-muted-foreground">L{a.line}</span>
@@ -668,23 +652,28 @@ export function Dashboard({ operatorName }: DashboardProps) {
                         ))}
                       </div>
                     </div>
-                  ))
-                )}
-              </CardContent>
-            </Card>
+                  ))}
+                </div>
+              )}
+            </div>
           )}
 
           {tab === "findings" && (
-            <Card className="rounded-2xl">
-              <CardHeader>
-                <CardTitle>Findings ({filteredFindings.length})</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                {!activeScan || filteredFindings.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">No findings.</p>
-                ) : (
-                  filteredFindings.map((f) => (
-                    <div key={f.id} className="space-y-2 rounded-xl border border-border p-4">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h1 className="text-lg font-semibold tracking-tight">
+                  Findings ({filteredFindings.length})
+                </h1>
+              </div>
+
+              {!activeScan || filteredFindings.length === 0 ? (
+                <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
+                  No findings.
+                </div>
+              ) : (
+                <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+                  {filteredFindings.map((f) => (
+                    <div key={f.id} className="space-y-2 p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                           <Badge
@@ -698,61 +687,27 @@ export function Dashboard({ operatorName }: DashboardProps) {
                           >
                             {f.category}
                           </Badge>
-                          <span className="font-semibold">{f.title}</span>
+                          <span className="text-sm font-medium">{f.title}</span>
                         </div>
                         <code className="text-xs text-muted-foreground">
                           {f.source_file}:{f.line}
                         </code>
                       </div>
-                      <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
+                      <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
                         <span>
                           Match: <code className="text-foreground">{f.redacted_match}</code>
                         </span>
                         <span>Len: {f.secret_length}</span>
                         <span>Entropy: {f.entropy}</span>
                       </div>
-                      <pre className="overflow-x-auto rounded-lg bg-muted p-2.5 font-mono text-xs">
+                      <pre className="overflow-x-auto rounded-lg bg-muted/60 p-2.5 font-mono text-xs">
                         {f.redacted_context}
                       </pre>
                     </div>
-                  ))
-                )}
-              </CardContent>
-            </Card>
-          )}
-
-          {tab === "reports" && (
-            <Card className="rounded-2xl">
-              <CardHeader>
-                <CardTitle>Reports</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {!activeScan ? (
-                  <p className="text-sm text-muted-foreground">No active scan selected.</p>
-                ) : (
-                  <div className="flex flex-wrap items-center gap-3">
-                    <a
-                      href={reportDownloadUrl(activeScan.scan_id, "json")}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <Button variant="outline" className="rounded-full">
-                        <Download className="h-4 w-4" /> Export JSON
-                      </Button>
-                    </a>
-                    <a
-                      href={reportDownloadUrl(activeScan.scan_id, "html")}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <Button className="rounded-full">
-                        <Download className="h-4 w-4" /> Export HTML
-                      </Button>
-                    </a>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+                  ))}
+                </div>
+              )}
+            </div>
           )}
         </main>
       </div>
