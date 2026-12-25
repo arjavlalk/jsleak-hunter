@@ -53,6 +53,7 @@ export function Dashboard({ operatorName }: DashboardProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
   const [modeFilter, setModeFilter] = useState<"all" | ScanMode>("all");
 
   // New Scan form state
@@ -245,6 +246,176 @@ export function Dashboard({ operatorName }: DashboardProps) {
       { id: "findings", label: "Findings", icon: ShieldAlert },
     ];
 
+  const searchResults = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+
+    type SearchItem = {
+      id: string;
+      group: string;
+      label: string;
+      hint?: string;
+      onSelect: () => void;
+    };
+
+    const items: SearchItem[] = [
+      {
+        id: "nav-overview",
+        group: "Views",
+        label: "Overview",
+        hint: "Scans & metrics",
+        onSelect: () => setTab("overview"),
+      },
+      {
+        id: "nav-snippet",
+        group: "New Scan",
+        label: "Scan JS Snippet",
+        hint: "Paste code",
+        onSelect: () => {
+          setScanMode("snippet");
+          setTab("new-scan");
+        },
+      },
+      {
+        id: "nav-upload",
+        group: "New Scan",
+        label: "Upload JS / Source Maps",
+        hint: ".js .mjs .cjs .map",
+        onSelect: () => {
+          setScanMode("upload");
+          setTab("new-scan");
+        },
+      },
+      {
+        id: "nav-browser",
+        group: "New Scan",
+        label: "Browser Collector",
+        hint: "Authorized URL scan",
+        onSelect: () => {
+          setScanMode("browser");
+          setTab("new-scan");
+        },
+      },
+      {
+        id: "nav-surface",
+        group: "Views",
+        label: "Surface Explorer",
+        hint: "All extracted assets",
+        onSelect: () => {
+          setAssetFilter("all");
+          setTab("surface");
+        },
+      },
+      {
+        id: "filter-api",
+        group: "Surface Filter",
+        label: "API Routes",
+        hint: "Filter surface",
+        onSelect: () => {
+          setAssetFilter("api_route");
+          setTab("surface");
+        },
+      },
+      {
+        id: "filter-url",
+        group: "Surface Filter",
+        label: "URLs",
+        hint: "Filter surface",
+        onSelect: () => {
+          setAssetFilter("url");
+          setTab("surface");
+        },
+      },
+      {
+        id: "filter-domain",
+        group: "Surface Filter",
+        label: "Domains",
+        hint: "Filter surface",
+        onSelect: () => {
+          setAssetFilter("domain");
+          setTab("surface");
+        },
+      },
+      {
+        id: "filter-sourcemap",
+        group: "Surface Filter",
+        label: "Source Maps",
+        hint: "Filter surface",
+        onSelect: () => {
+          setAssetFilter("source_map");
+          setTab("surface");
+        },
+      },
+      {
+        id: "nav-findings",
+        group: "Views",
+        label: "Findings",
+        hint: "Redacted secrets",
+        onSelect: () => setTab("findings"),
+      },
+      {
+        id: "action-logout",
+        group: "Account",
+        label: "Sign Out",
+        hint: operatorName,
+        onSelect: () => void handleExitWorkspace(),
+      },
+    ];
+
+    if (activeScan) {
+      items.push(
+        {
+          id: "export-json",
+          group: "Reports",
+          label: "Export JSON Report",
+          hint: activeScan.target,
+          onSelect: () =>
+            window.open(reportDownloadUrl(activeScan.scan_id, "json"), "_blank", "noreferrer"),
+        },
+        {
+          id: "export-html",
+          group: "Reports",
+          label: "Export HTML Report",
+          hint: activeScan.target,
+          onSelect: () =>
+            window.open(reportDownloadUrl(activeScan.scan_id, "html"), "_blank", "noreferrer"),
+        }
+      );
+    }
+
+    for (const s of scans) {
+      items.push({
+        id: `scan-${s.scan_id}`,
+        group: "Scans",
+        label: s.target,
+        hint: `${s.mode} · ${s.unique_files} files`,
+        onSelect: () => {
+          void handleSelectScan(s.scan_id);
+          setTab("overview");
+        },
+      });
+    }
+
+    if (activeScan) {
+      for (const f of activeScan.findings.slice(0, 20)) {
+        items.push({
+          id: `finding-${f.id}`,
+          group: "Findings",
+          label: f.title,
+          hint: `${f.source_file}:${f.line}`,
+          onSelect: () => setTab("findings"),
+        });
+      }
+    }
+
+    return items
+      .filter((item) => {
+        const hay = `${item.label} ${item.group} ${item.hint ?? ""}`.toLowerCase();
+        return q.split(/\s+/).every((word) => hay.includes(word));
+      })
+      .slice(0, 10);
+  }, [searchQuery, activeScan, scans, operatorName]);
+
   return (
     <div className="flex min-h-screen bg-background text-foreground">
       {/* Left Sidebar (single place for primary navigation) */}
@@ -289,15 +460,70 @@ export function Dashboard({ operatorName }: DashboardProps) {
         {/* Clean Top Bar: Search + Export + Operator Sign Out */}
         <header className="sticky top-0 z-20 border-b border-border bg-background/85 px-4 py-3 backdrop-blur-md lg:px-8">
           <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
-            <div className="relative flex-1 sm:max-w-xs">
+            <div className="relative flex-1 sm:max-w-sm">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="search"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search..."
+                onFocus={() => setSearchOpen(true)}
+                onBlur={() => setTimeout(() => setSearchOpen(false), 150)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") {
+                    setSearchOpen(false);
+                  } else if (e.key === "Enter" && searchResults.length > 0) {
+                    e.preventDefault();
+                    searchResults[0].onSelect();
+                    setSearchQuery("");
+                    setSearchOpen(false);
+                  }
+                }}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setSearchOpen(true);
+                }}
+                placeholder="Search options, scans, routes, findings..."
                 className="w-full rounded-lg border border-border bg-card py-1.5 pl-8 pr-3 text-sm outline-none focus:border-primary"
               />
+
+              {searchOpen && searchQuery.trim().length > 0 && (
+                <div className="absolute left-0 right-0 top-full z-50 mt-1.5 overflow-hidden rounded-xl border border-border bg-card shadow-xl">
+                  {searchResults.length === 0 ? (
+                    <div className="px-3.5 py-3 text-xs text-muted-foreground">
+                      No matching options or results.
+                    </div>
+                  ) : (
+                    <div className="max-h-72 divide-y divide-border overflow-y-auto">
+                      {searchResults.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            item.onSelect();
+                            setSearchQuery("");
+                            setSearchOpen(false);
+                          }}
+                          className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs transition hover:bg-muted"
+                        >
+                          <div className="min-w-0">
+                            <div className="truncate font-medium text-foreground">
+                              {item.label}
+                            </div>
+                            {item.hint && (
+                              <div className="truncate text-[11px] text-muted-foreground">
+                                {item.hint}
+                              </div>
+                            )}
+                          </div>
+                          <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                            {item.group}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="flex items-center gap-2">
