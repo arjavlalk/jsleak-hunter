@@ -35,6 +35,13 @@ export function LandingHero() {
 
       {/* Main Hero */}
       <main className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-6 py-12 text-center">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/logo-transparent.png"
+          alt="JSLeak Hunter"
+          className="mb-6 h-16 w-16 object-contain"
+        />
+
         <h1 className="text-4xl font-semibold tracking-tight text-[#CCD0CF] sm:text-5xl lg:text-6xl">
           JS Surface & Secret Defense
         </h1>
