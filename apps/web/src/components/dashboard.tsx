@@ -77,7 +77,7 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
         setActiveScan(detail);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load scans from API");
+      setError(err instanceof Error ? err.message : "Failed to load scans");
     }
   }, [activeScan]);
 
@@ -130,7 +130,7 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
   const handleUploadSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedFiles || selectedFiles.length === 0) {
-      setError("Please select at least one .js, .mjs, .cjs, or .map file.");
+      setError("Select at least one .js, .mjs, .cjs, or .map file.");
       return;
     }
     setLoading(true);
@@ -167,7 +167,7 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
       setScans(await fetchScans());
       setTab("surface");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Authorized browser scan failed");
+      setError(err instanceof Error ? err.message : "Browser scan failed");
     } finally {
       setLoading(false);
     }
@@ -242,17 +242,14 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
-      {/* Left Sidebar (soft bento panel style) */}
-      <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-border bg-card/80 p-4 lg:flex">
+      {/* Left Sidebar */}
+      <aside className="hidden w-60 shrink-0 flex-col justify-between border-r border-border bg-card/80 p-4 lg:flex">
         <div className="space-y-6">
           <div className="flex items-center gap-2.5 px-2 pt-1">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-              <ShieldCheck className="h-5 w-5" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+              <ShieldCheck className="h-4 w-4" />
             </div>
-            <div>
-              <div className="text-sm font-bold tracking-tight">JSLeak Hunter</div>
-              <div className="text-[11px] text-muted-foreground">Security Workspace</div>
-            </div>
+            <span className="text-sm font-bold tracking-tight">JSLeak Hunter</span>
           </div>
 
           <nav className="space-y-1">
@@ -278,35 +275,22 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
           </nav>
         </div>
 
-        <div className="space-y-3">
-          <div className="rounded-2xl border border-border bg-background/70 p-3.5">
-            <div className="text-xs font-semibold">Strict Redaction Active</div>
-            <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-              Raw secrets are masked in memory before persistence or HTML/JSON export.
-            </p>
-          </div>
-
-          <div className="flex items-center justify-between rounded-xl border border-border bg-background/50 px-3 py-2">
-            <div className="min-w-0">
-              <div className="truncate text-xs font-semibold">{operatorName}</div>
-              <div className="text-[11px] text-muted-foreground">Authorized Operator</div>
-            </div>
-            <button
-              type="button"
-              onClick={onExitWorkspace}
-              className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-muted hover:text-foreground"
-              title="Return to Landing Page"
-              aria-label="Return to Landing Page"
-            >
-              <LogOut className="h-4 w-4" />
-            </button>
-          </div>
+        <div className="flex items-center justify-between rounded-xl border border-border bg-background/50 px-3 py-2">
+          <span className="truncate text-xs font-semibold">{operatorName}</span>
+          <button
+            type="button"
+            onClick={onExitWorkspace}
+            className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-muted hover:text-foreground"
+            title="Sign Out"
+            aria-label="Sign Out"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
         </div>
       </aside>
 
-      {/* Main Content Area */}
+      {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top Utility Bar */}
         <header className="sticky top-0 z-20 border-b border-border bg-card/75 px-4 py-3 backdrop-blur-md lg:px-6">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
             <div className="relative flex-1 sm:max-w-sm">
@@ -315,7 +299,7 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search scans, routes, rules, or files..."
+                placeholder="Search scans, routes, or rules..."
                 className="w-full rounded-full border border-border bg-background/80 py-1.5 pl-9 pr-4 text-sm outline-none focus:border-primary"
               />
             </div>
@@ -329,7 +313,6 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
             </div>
           </div>
 
-          {/* Mobile Nav */}
           <div className="mt-2.5 flex gap-1 overflow-x-auto lg:hidden">
             {navItems.map((item) => (
               <Button
@@ -355,52 +338,40 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
 
           {tab === "overview" && (
             <div className="space-y-6">
-              {/* Hero Welcome Banner + 4 KPI Cards (matching Image 2) */}
               <Card className="rounded-2xl border-border/80 shadow-sm">
                 <CardContent className="p-6">
-                  <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div>
-                      <h2 className="text-xl font-semibold tracking-tight">
-                        Welcome back, {operatorName}
-                      </h2>
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        {activeScan
-                          ? `Inspecting active target: ${activeScan.target} (${activeScan.mode})`
-                          : "No active scan selected. Run a snippet, upload, or authorized browser scan."}
-                      </p>
-                    </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-lg font-semibold tracking-tight">
+                      Welcome, {operatorName}
+                    </h2>
                     {activeScan && (
-                      <Badge variant="muted" className="rounded-full px-3 py-1">
-                        Scan ID: {activeScan.scan_id.slice(0, 8)}
+                      <Badge variant="muted" className="rounded-full">
+                        {activeScan.target}
                       </Badge>
                     )}
                   </div>
 
-                  <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <div className="rounded-xl border border-border bg-background/60 p-4">
-                      <div className="text-xs font-medium text-muted-foreground">Unique Files</div>
+                      <div className="text-xs font-medium text-muted-foreground">Files</div>
                       <div className="mt-1 text-2xl font-bold">
                         {activeScan ? activeScan.summary.unique_files : 0}
                       </div>
                     </div>
                     <div className="rounded-xl border border-border bg-background/60 p-4">
-                      <div className="text-xs font-medium text-muted-foreground">
-                        Extracted Assets
-                      </div>
+                      <div className="text-xs font-medium text-muted-foreground">Assets</div>
                       <div className="mt-1 text-2xl font-bold">
                         {activeScan ? activeScan.summary.total_assets : 0}
                       </div>
                     </div>
                     <div className="rounded-xl border border-border bg-background/60 p-4">
-                      <div className="text-xs font-medium text-muted-foreground">
-                        Likely Sensitive
-                      </div>
+                      <div className="text-xs font-medium text-muted-foreground">Sensitive</div>
                       <div className="mt-1 text-2xl font-bold text-red-500">
                         {activeScan ? activeScan.summary.likely_sensitive_count : 0}
                       </div>
                     </div>
                     <div className="rounded-xl border border-border bg-background/60 p-4">
-                      <div className="text-xs font-medium text-muted-foreground">Review Needed</div>
+                      <div className="text-xs font-medium text-muted-foreground">Review</div>
                       <div className="mt-1 text-2xl font-bold text-amber-500">
                         {activeScan ? activeScan.summary.review_needed_count : 0}
                       </div>
@@ -409,11 +380,10 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
                 </CardContent>
               </Card>
 
-              {/* Bento 2-Column Split: Scans Table + Right Quick Actions & Breakdown */}
               <div className="grid gap-6 lg:grid-cols-3">
                 <Card className="rounded-2xl lg:col-span-2">
                   <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-                    <CardTitle>Stored Scans ({filteredScans.length})</CardTitle>
+                    <CardTitle>Scans ({filteredScans.length})</CardTitle>
                     <div className="flex flex-wrap gap-1">
                       {(["all", "snippet", "upload", "browser"] as const).map((m) => (
                         <Button
@@ -431,7 +401,7 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
                   <CardContent>
                     {filteredScans.length === 0 ? (
                       <p className="py-6 text-center text-sm text-muted-foreground">
-                        No scans match your filter. Start a new scan to populate real results.
+                        No scans yet.
                       </p>
                     ) : (
                       <div className="divide-y divide-border">
@@ -449,8 +419,7 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
                                 {s.target}
                               </button>
                               <div className="text-xs text-muted-foreground">
-                                {s.mode} · {s.unique_files} files · {s.total_assets} assets ·{" "}
-                                {new Date(s.created_at).toLocaleString()}
+                                {s.mode} · {s.unique_files} files · {s.total_assets} assets
                               </div>
                             </div>
                             <div className="flex items-center gap-2">
@@ -466,7 +435,7 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => void handleDeleteScan(s.scan_id)}
-                                aria-label={`Delete scan ${s.target}`}
+                                aria-label={`Delete ${s.target}`}
                               >
                                 <Trash2 className="h-4 w-4 text-muted-foreground" />
                               </Button>
@@ -490,7 +459,7 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
                         className="flex w-full items-center justify-between rounded-xl border border-border bg-background/60 px-3.5 py-2.5 text-left text-sm transition hover:bg-muted"
                       >
                         <span className="flex items-center gap-2.5 font-medium">
-                          <FileCode2 className="h-4 w-4 text-primary" /> Analyze JS Snippet
+                          <FileCode2 className="h-4 w-4 text-primary" /> New Scan
                         </span>
                         <ArrowUpRight className="h-4 w-4 text-muted-foreground" />
                       </button>
@@ -500,7 +469,7 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
                         className="flex w-full items-center justify-between rounded-xl border border-border bg-background/60 px-3.5 py-2.5 text-left text-sm transition hover:bg-muted"
                       >
                         <span className="flex items-center gap-2.5 font-medium">
-                          <FolderSearch className="h-4 w-4 text-primary" /> Explore Attack Surface
+                          <FolderSearch className="h-4 w-4 text-primary" /> Attack Surface
                         </span>
                         <ArrowUpRight className="h-4 w-4 text-muted-foreground" />
                       </button>
@@ -510,7 +479,7 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
                         className="flex w-full items-center justify-between rounded-xl border border-border bg-background/60 px-3.5 py-2.5 text-left text-sm transition hover:bg-muted"
                       >
                         <span className="flex items-center gap-2.5 font-medium">
-                          <Download className="h-4 w-4 text-primary" /> Export Redacted Report
+                          <Download className="h-4 w-4 text-primary" /> Reports
                         </span>
                         <ArrowUpRight className="h-4 w-4 text-muted-foreground" />
                       </button>
@@ -519,13 +488,13 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
 
                   <Card className="rounded-2xl">
                     <CardHeader>
-                      <CardTitle>Surface Distribution</CardTitle>
+                      <CardTitle>Surface</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-3">
                       {(
                         [
                           ["api_route", "API Routes"],
-                          ["url", "Full URLs"],
+                          ["url", "URLs"],
                           ["domain", "Domains"],
                           ["source_map", "Source Maps"],
                         ] as const
@@ -537,9 +506,7 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
                           <div key={key} className="space-y-1">
                             <div className="flex justify-between text-xs">
                               <span className="text-muted-foreground">{label}</span>
-                              <span className="font-semibold">
-                                {count} ({pct}%)
-                              </span>
+                              <span className="font-semibold">{count}</span>
                             </div>
                             <div className="h-2 overflow-hidden rounded-full bg-muted">
                               <div
@@ -562,7 +529,7 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
               <Card className="rounded-2xl">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <FileCode2 className="h-4 w-4 text-primary" /> Analyze JS Snippet
+                    <FileCode2 className="h-4 w-4 text-primary" /> Snippet
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -579,7 +546,7 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
                       onChange={(e) => setSnippetCode(e.target.value)}
                     />
                     <Button type="submit" disabled={loading} className="rounded-full">
-                      {loading ? "Analyzing..." : "Run Snippet Scan"}
+                      {loading ? "Scanning..." : "Run Scan"}
                     </Button>
                   </form>
                 </CardContent>
@@ -589,7 +556,7 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
                 <Card className="rounded-2xl">
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
-                      <Upload className="h-4 w-4 text-primary" /> Upload JS / Source Maps
+                      <Upload className="h-4 w-4 text-primary" /> Upload Files
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
@@ -598,7 +565,7 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
                         className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
                         value={uploadLabel}
                         onChange={(e) => setUploadLabel(e.target.value)}
-                        placeholder="Target label"
+                        placeholder="Label"
                       />
                       <input
                         type="file"
@@ -617,7 +584,7 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
                 <Card className="rounded-2xl">
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
-                      <Globe className="h-4 w-4 text-primary" /> Authorized Browser Collector
+                      <Globe className="h-4 w-4 text-primary" /> Browser Collector
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
@@ -633,11 +600,11 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
                         className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
                         value={allowedHosts}
                         onChange={(e) => setAllowedHosts(e.target.value)}
-                        placeholder="Allowed hosts (comma-separated, e.g. app.example.test)"
+                        placeholder="Allowed hosts (comma-separated)"
                         required
                       />
                       <Button type="submit" disabled={loading} className="rounded-full">
-                        {loading ? "Collecting..." : "Collect & Analyze"}
+                        {loading ? "Collecting..." : "Run Browser Scan"}
                       </Button>
                     </form>
                   </CardContent>
@@ -650,7 +617,7 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
             <Card className="rounded-2xl">
               <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
                 <CardTitle className="flex items-center gap-2">
-                  <FolderSearch className="h-4 w-4 text-primary" /> Attack Surface Explorer
+                  <FolderSearch className="h-4 w-4 text-primary" /> Attack Surface
                 </CardTitle>
                 <div className="flex flex-wrap gap-1">
                   {(["all", "api_route", "url", "domain", "source_map"] as const).map((t) => (
@@ -668,15 +635,13 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
               </CardHeader>
               <CardContent className="space-y-4">
                 {!activeScan || groupedAssets.size === 0 ? (
-                  <p className="text-sm text-muted-foreground">
-                    No attack-surface assets to display for the active scan.
-                  </p>
+                  <p className="text-sm text-muted-foreground">No assets found.</p>
                 ) : (
                   Array.from(groupedAssets.entries()).map(([file, assets]) => (
                     <div key={file} className="rounded-xl border border-border p-3.5">
                       <div className="mb-2 flex items-center justify-between">
                         <code className="text-xs font-semibold text-primary">{file}</code>
-                        <Badge variant="muted">{assets.length} assets</Badge>
+                        <Badge variant="muted">{assets.length}</Badge>
                       </div>
                       <div className="space-y-1.5">
                         {assets.map((a, idx) => (
@@ -688,9 +653,7 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
                               <Badge>{a.asset_type}</Badge>
                               <code className="break-all">{a.value}</code>
                             </div>
-                            <span className="text-muted-foreground">
-                              L{a.line} · {a.parser_method}
-                            </span>
+                            <span className="text-muted-foreground">L{a.line}</span>
                           </div>
                         ))}
                       </div>
@@ -704,13 +667,11 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
           {tab === "findings" && (
             <Card className="rounded-2xl">
               <CardHeader>
-                <CardTitle>Redacted Findings ({filteredFindings.length})</CardTitle>
+                <CardTitle>Findings ({filteredFindings.length})</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 {!activeScan || filteredFindings.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">
-                    No secret-exposure findings detected in the active scan.
-                  </p>
+                  <p className="text-sm text-muted-foreground">No findings.</p>
                 ) : (
                   filteredFindings.map((f) => (
                     <div key={f.id} className="space-y-2 rounded-xl border border-border p-4">
@@ -730,23 +691,19 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
                           <span className="font-semibold">{f.title}</span>
                         </div>
                         <code className="text-xs text-muted-foreground">
-                          {f.source_file}:{f.line}:{f.column}
+                          {f.source_file}:{f.line}
                         </code>
                       </div>
                       <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
                         <span>
-                          Redacted: <code className="text-foreground">{f.redacted_match}</code>
+                          Match: <code className="text-foreground">{f.redacted_match}</code>
                         </span>
-                        <span>Length: {f.secret_length}</span>
+                        <span>Len: {f.secret_length}</span>
                         <span>Entropy: {f.entropy}</span>
-                        <span>Confidence: {f.confidence}</span>
                       </div>
                       <pre className="overflow-x-auto rounded-lg bg-muted p-2.5 font-mono text-xs">
                         {f.redacted_context}
                       </pre>
-                      {f.remediation && (
-                        <p className="text-xs text-muted-foreground">{f.remediation}</p>
-                      )}
                     </div>
                   ))
                 )}
@@ -757,13 +714,11 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
           {tab === "reports" && (
             <Card className="rounded-2xl">
               <CardHeader>
-                <CardTitle>Export Redacted Reports</CardTitle>
+                <CardTitle>Reports</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 {!activeScan ? (
-                  <p className="text-sm text-muted-foreground">
-                    Select or run a scan first to download redacted JSON or HTML reports.
-                  </p>
+                  <p className="text-sm text-muted-foreground">No active scan selected.</p>
                 ) : (
                   <div className="flex flex-wrap items-center gap-3">
                     <a
@@ -772,7 +727,7 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
                       rel="noreferrer"
                     >
                       <Button variant="outline" className="rounded-full">
-                        <Download className="h-4 w-4" /> Download Redacted JSON
+                        <Download className="h-4 w-4" /> Export JSON
                       </Button>
                     </a>
                     <a
@@ -781,7 +736,7 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
                       rel="noreferrer"
                     >
                       <Button className="rounded-full">
-                        <Download className="h-4 w-4" /> Download XSS-Safe HTML
+                        <Download className="h-4 w-4" /> Export HTML
                       </Button>
                     </a>
                   </div>
