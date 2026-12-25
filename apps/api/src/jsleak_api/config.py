@@ -10,13 +10,21 @@ def _parse_origins(raw: str) -> list[str]:
     return [origin.strip() for origin in raw.split(",") if origin.strip()]
 
 
+def _normalize_database_url(raw: str) -> str:
+    if raw.startswith("postgres://"):
+        return raw.replace("postgres://", "postgresql+asyncpg://", 1)
+    if raw.startswith("postgresql://"):
+        return raw.replace("postgresql://", "postgresql+asyncpg://", 1)
+    return raw
+
+
 @dataclass(frozen=True, slots=True)
 class Settings:
     """Runtime settings loaded from environment variables."""
 
     database_url: str = field(
-        default_factory=lambda: os.getenv(
-            "JSLEAK_DATABASE_URL", "sqlite+aiosqlite:///./jsleak.db"
+        default_factory=lambda: _normalize_database_url(
+            os.getenv("JSLEAK_DATABASE_URL", "sqlite+aiosqlite:///./jsleak.db")
         )
     )
     cors_origins: list[str] = field(
