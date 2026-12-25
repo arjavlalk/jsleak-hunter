@@ -11,11 +11,14 @@ def _parse_origins(raw: str) -> list[str]:
 
 
 def _normalize_database_url(raw: str) -> str:
-    if raw.startswith("postgres://"):
-        return raw.replace("postgres://", "postgresql+asyncpg://", 1)
-    if raw.startswith("postgresql://"):
-        return raw.replace("postgresql://", "postgresql+asyncpg://", 1)
-    return raw
+    cleaned = raw.strip()
+    if not cleaned or "${{" in cleaned:
+        return "sqlite+aiosqlite:///./jsleak.db"
+    if cleaned.startswith("postgres://"):
+        return cleaned.replace("postgres://", "postgresql+asyncpg://", 1)
+    if cleaned.startswith("postgresql://"):
+        return cleaned.replace("postgresql://", "postgresql+asyncpg://", 1)
+    return cleaned
 
 
 @dataclass(frozen=True, slots=True)
