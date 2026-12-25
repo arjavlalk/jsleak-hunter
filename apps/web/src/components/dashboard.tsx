@@ -497,8 +497,10 @@ export function Dashboard({ operatorName }: DashboardProps) {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Clean Top Bar: Search + Export + Operator Sign Out */}
         <header className="sticky top-0 z-20 border-b border-border bg-background/85 px-4 py-3 backdrop-blur-md lg:px-8">
-          <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
-            <div className="relative flex-1 sm:max-w-sm">
+          <div className="mx-auto flex max-w-5xl items-center gap-3">
+            <div className="hidden flex-1 sm:block" />
+
+            <div className="relative w-full flex-1 sm:max-w-md sm:flex-none">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="search"
@@ -564,7 +566,7 @@ export function Dashboard({ operatorName }: DashboardProps) {
               )}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-1 items-center justify-end gap-2">
               {activeScan && (
                 <>
                   <a
@@ -775,7 +777,7 @@ export function Dashboard({ operatorName }: DashboardProps) {
                                 {s.mode} · {s.unique_files} files · {s.total_assets} assets
                               </div>
                             </div>
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-1 items-center justify-end gap-2">
                               {s.likely_sensitive_count > 0 ? (
                                 <Badge variant="danger">{s.likely_sensitive_count} sensitive</Badge>
                               ) : (
@@ -996,7 +998,7 @@ export function Dashboard({ operatorName }: DashboardProps) {
                   {filteredFindings.map((f) => (
                     <div key={f.id} className="space-y-2 p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-1 items-center justify-end gap-2">
                           <Badge
                             variant={
                               f.category === "likely-sensitive"
