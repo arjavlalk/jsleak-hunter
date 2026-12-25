@@ -16,7 +16,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -67,23 +67,27 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
   const [allowedHosts, setAllowedHosts] = useState("");
   const [assetFilter, setAssetFilter] = useState<AssetType | "all">("all");
 
-  const refreshScans = useCallback(async () => {
-    try {
-      setError(null);
-      const list = await fetchScans();
-      setScans(list);
-      if (list.length > 0 && !activeScan) {
-        const detail = await fetchScan(list[0].scan_id);
-        setActiveScan(detail);
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load scans");
-    }
-  }, [activeScan]);
-
   useEffect(() => {
-    void refreshScans();
-  }, [refreshScans]);
+    let active = true;
+    fetchScans()
+      .then(async (list) => {
+        if (!active) return;
+        setError(null);
+        setScans(list);
+        if (list.length > 0 && !activeScan) {
+          const detail = await fetchScan(list[0].scan_id);
+          if (active) setActiveScan(detail);
+        }
+      })
+      .catch((err: unknown) => {
+        if (active) {
+          setError(err instanceof Error ? err.message : "Failed to load scans");
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [activeScan]);
 
   const handleSelectScan = async (scanId: string) => {
     setLoading(true);

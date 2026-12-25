@@ -8,13 +8,16 @@ export function LandingHero() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const err = params.get("auth_error");
-    if (err === "google_not_configured") {
-      setAuthError(
-        "Google OAuth is not configured yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in Vercel environment variables."
-      );
-    } else if (err) {
-      setAuthError("Google sign-in could not be completed. Please try again.");
-    }
+    if (!err) return;
+    queueMicrotask(() => {
+      if (err === "google_not_configured") {
+        setAuthError(
+          "Google OAuth is not configured yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in Vercel environment variables."
+        );
+      } else {
+        setAuthError("Google sign-in could not be completed. Please try again.");
+      }
+    });
   }, []);
 
   return (

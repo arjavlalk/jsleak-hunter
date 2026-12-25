@@ -41,6 +41,7 @@ class Settings:
     max_files_per_scan: int = field(
         default_factory=lambda: int(os.getenv("JSLEAK_MAX_FILES_PER_SCAN", "50"))
     )
+    api_key: str = field(default_factory=lambda: os.getenv("JSLEAK_API_KEY", ""))
 
 
 def get_settings() -> Settings:

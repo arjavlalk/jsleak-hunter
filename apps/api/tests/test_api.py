@@ -91,3 +91,23 @@ async def test_browser_scan_blocks_ssrf_metadata_ip(api_client: AsyncClient) -> 
     assert res.status_code == 400
     assert "Blocked IP" in res.json()["detail"]
 
+
+async def test_api_key_enforcement(
+    api_client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from jsleak_api import main as api_main
+    from jsleak_api.config import Settings
+
+    monkeypatch.setattr(api_main, "settings", Settings(api_key="test-secret-key"))
+    # /healthz stays open
+    h_res = await api_client.get("/healthz")
+    assert h_res.status_code == 200
+
+    # /api/v1 requires X-API-Key
+    unauth = await api_client.get("/api/v1/scans")
+    assert unauth.status_code == 401
+
+    auth = await api_client.get("/api/v1/scans", headers={"X-API-Key": "test-secret-key"})
+    assert auth.status_code == 200
+
+

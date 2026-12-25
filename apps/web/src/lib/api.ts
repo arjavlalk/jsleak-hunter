@@ -76,9 +76,7 @@ export interface ScanListItem {
   review_needed_count: number;
 }
 
-export const API_BASE = (
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
-).replace(/\/$/, "");
+export const API_BASE = "/api/proxy";
 
 async function handleJson<T>(res: Response): Promise<T> {
   if (!res.ok) {
@@ -89,17 +87,17 @@ async function handleJson<T>(res: Response): Promise<T> {
 }
 
 export async function fetchScans(): Promise<ScanListItem[]> {
-  const res = await fetch(`${API_BASE}/api/v1/scans`, { cache: "no-store" });
+  const res = await fetch(`${API_BASE}/scans`, { cache: "no-store" });
   return handleJson<ScanListItem[]>(res);
 }
 
 export async function fetchScan(scanId: string): Promise<ScanResult> {
-  const res = await fetch(`${API_BASE}/api/v1/scans/${scanId}`, { cache: "no-store" });
+  const res = await fetch(`${API_BASE}/scans/${scanId}`, { cache: "no-store" });
   return handleJson<ScanResult>(res);
 }
 
 export async function deleteScan(scanId: string): Promise<void> {
-  const res = await fetch(`${API_BASE}/api/v1/scans/${scanId}`, { method: "DELETE" });
+  const res = await fetch(`${API_BASE}/scans/${scanId}`, { method: "DELETE" });
   if (!res.ok) {
     throw new Error(`Failed to delete scan (${res.status})`);
   }
@@ -110,7 +108,7 @@ export async function runSnippetScan(
   content: string,
   includeSuppressed = false
 ): Promise<ScanResult> {
-  const res = await fetch(`${API_BASE}/api/v1/scans/snippet`, {
+  const res = await fetch(`${API_BASE}/scans/snippet`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ filename, content, include_suppressed: includeSuppressed }),
@@ -127,7 +125,7 @@ export async function runUploadScan(
   Array.from(files).forEach((f) => form.append("files", f));
   form.append("target_label", targetLabel || "uploaded-bundle");
   form.append("include_suppressed", String(includeSuppressed));
-  const res = await fetch(`${API_BASE}/api/v1/scans/upload`, {
+  const res = await fetch(`${API_BASE}/scans/upload`, {
     method: "POST",
     body: form,
   });
@@ -141,7 +139,7 @@ export async function runBrowserScan(payload: {
   respect_robots_txt: boolean;
   max_pages: number;
 }): Promise<ScanResult> {
-  const res = await fetch(`${API_BASE}/api/v1/scans/browser`, {
+  const res = await fetch(`${API_BASE}/scans/browser`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -150,5 +148,5 @@ export async function runBrowserScan(payload: {
 }
 
 export function reportDownloadUrl(scanId: string, format: "json" | "html"): string {
-  return `${API_BASE}/api/v1/scans/${scanId}/report.${format}`;
+  return `${API_BASE}/scans/${scanId}/report.${format}`;
 }

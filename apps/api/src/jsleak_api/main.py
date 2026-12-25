@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import logging
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
@@ -21,7 +22,7 @@ from fastapi import (
     status,
 )
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from jsleak_core import __version__
 from jsleak_core.collector.local import SUPPORTED_EXTENSIONS, CollectedFile
 from jsleak_core.models import ScanResult, ScopeConfig, SourceFile
@@ -59,14 +60,26 @@ app.add_middleware(
     allow_origins=settings.cors_origins,
     allow_credentials=False,
     allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
-    allow_headers=["Content-Type", "Authorization"],
+    allow_headers=["Content-Type", "Authorization", "X-API-Key"],
 )
 
 
 @app.middleware("http")
-async def add_security_headers(
+async def enforce_api_key_and_headers(
     request: Request, call_next: Callable[[Request], Awaitable[Response]]
 ) -> Response:
+    if (
+        settings.api_key
+        and request.method != "OPTIONS"
+        and request.url.path.startswith("/api/v1")
+    ):
+        provided = request.headers.get("x-api-key", "")
+        if not hmac.compare_digest(provided, settings.api_key):
+            return JSONResponse(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                content={"detail": "Unauthorized"},
+            )
+
     response = await call_next(request)
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "DENY")
