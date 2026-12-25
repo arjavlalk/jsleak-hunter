@@ -4,31 +4,47 @@ import { useEffect, useState } from "react";
 import { Dashboard } from "@/components/dashboard";
 import { LandingHero } from "@/components/landing-hero";
 
-const SESSION_KEY = "jsleak_operator_session";
+interface SessionResponse {
+  authenticated: boolean;
+  user: { name: string; email: string } | null;
+}
 
 export default function HomePage() {
   const [operatorName, setOperatorName] = useState<string | null>(null);
+  const [checked, setChecked] = useState(false);
 
   useEffect(() => {
-    const saved = window.sessionStorage.getItem(SESSION_KEY);
-    if (saved) {
-      setOperatorName(saved);
-    }
+    let active = true;
+    fetch("/api/auth/session", { cache: "no-store" })
+      .then((res) => res.json() as Promise<SessionResponse>)
+      .then((data) => {
+        if (active && data.authenticated && data.user) {
+          setOperatorName(data.user.name || data.user.email);
+        }
+      })
+      .catch(() => {
+        // Unauthenticated
+      })
+      .finally(() => {
+        if (active) setChecked(true);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const handleEnterWorkspace = (name: string) => {
-    window.sessionStorage.setItem(SESSION_KEY, name);
-    setOperatorName(name);
-  };
-
-  const handleExitWorkspace = () => {
-    window.sessionStorage.removeItem(SESSION_KEY);
+  const handleExitWorkspace = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
     setOperatorName(null);
   };
 
-  if (!operatorName) {
-    return <LandingHero onEnterWorkspace={handleEnterWorkspace} />;
+  if (!checked) {
+    return <div className="min-h-screen bg-[#06141B]" />;
   }
 
-  return <Dashboard operatorName={operatorName} onExitWorkspace={handleExitWorkspace} />;
+  if (!operatorName) {
+    return <LandingHero />;
+  }
+
+  return <Dashboard operatorName={operatorName} onExitWorkspace={() => void handleExitWorkspace()} />;
 }
