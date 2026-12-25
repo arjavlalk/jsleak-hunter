@@ -772,20 +772,32 @@ export function Dashboard({ operatorName }: DashboardProps) {
 
                 {scanMode === "upload" && (
                   <form onSubmit={(e) => void handleUploadSubmit(e)} className="space-y-4">
-                    <input
-                      className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
-                      value={uploadLabel}
-                      onChange={(e) => setUploadLabel(e.target.value)}
-                      placeholder="Target label"
-                    />
-                    <input
-                      type="file"
-                      multiple
-                      accept=".js,.mjs,.cjs,.map"
-                      onChange={(e) => setSelectedFiles(e.target.files)}
-                      className="block w-full text-sm text-muted-foreground"
-                    />
-                    <Button type="submit" disabled={loading}>
+                    <div className="flex items-center gap-3 rounded-lg border border-border bg-background px-3 py-2">
+                      <input
+                        className="min-w-0 flex-1 bg-transparent text-sm outline-none"
+                        value={uploadLabel}
+                        onChange={(e) => setUploadLabel(e.target.value)}
+                        placeholder="Target label"
+                      />
+                      <span className="max-w-44 truncate text-xs text-muted-foreground">
+                        {selectedFiles && selectedFiles.length > 0
+                          ? Array.from(selectedFiles)
+                              .map((f) => f.name)
+                              .join(", ")
+                          : "No file chosen"}
+                      </span>
+                      <label className="shrink-0 cursor-pointer rounded-md border border-border bg-card px-3 py-1 text-xs font-medium text-foreground transition hover:bg-muted">
+                        <span>Choose Files</span>
+                        <input
+                          type="file"
+                          multiple
+                          accept=".js,.mjs,.cjs,.map"
+                          onChange={(e) => setSelectedFiles(e.target.files)}
+                          className="sr-only"
+                        />
+                      </label>
+                    </div>
+                    <Button type="submit" disabled={loading} className="w-full">
                       {loading ? "Uploading..." : "Upload & Scan"}
                     </Button>
                   </form>
