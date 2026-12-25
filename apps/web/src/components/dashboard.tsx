@@ -68,6 +68,9 @@ export function Dashboard({ operatorName }: DashboardProps) {
   const [allowedHosts, setAllowedHosts] = useState("");
   const [assetFilter, setAssetFilter] = useState<AssetType | "all">("all");
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<
+    "wipe" | "delete-account" | "logout" | null
+  >(null);
 
   useEffect(() => {
     let active = true;
@@ -103,9 +106,10 @@ export function Dashboard({ operatorName }: DashboardProps) {
       await wipeAccountData();
       setActiveScan(null);
       setScans([]);
-      setAccountMenuOpen(false);
+      setConfirmAction(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to wipe data");
+      setConfirmAction(null);
     } finally {
       setLoading(false);
     }
@@ -120,7 +124,7 @@ export function Dashboard({ operatorName }: DashboardProps) {
       window.location.assign("/");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete account");
-      setAccountMenuOpen(false);
+      setConfirmAction(null);
     } finally {
       setLoading(false);
     }
@@ -609,7 +613,10 @@ export function Dashboard({ operatorName }: DashboardProps) {
                         variant="outline"
                         size="sm"
                         disabled={loading}
-                        onClick={() => void handleWipeDataOnly()}
+                        onClick={() => {
+                          setAccountMenuOpen(false);
+                          setConfirmAction("wipe");
+                        }}
                         className="w-full justify-start"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -620,7 +627,10 @@ export function Dashboard({ operatorName }: DashboardProps) {
                         variant="destructive"
                         size="sm"
                         disabled={loading}
-                        onClick={() => void handleDeleteAccount()}
+                        onClick={() => {
+                          setAccountMenuOpen(false);
+                          setConfirmAction("delete-account");
+                        }}
                         className="w-full justify-start"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -631,7 +641,10 @@ export function Dashboard({ operatorName }: DashboardProps) {
                         variant="ghost"
                         size="sm"
                         disabled={loading}
-                        onClick={() => void handleExitWorkspace()}
+                        onClick={() => {
+                          setAccountMenuOpen(false);
+                          setConfirmAction("logout");
+                        }}
                         className="w-full justify-start"
                       >
                         <LogOut className="h-3.5 w-3.5" />
@@ -1019,6 +1032,55 @@ export function Dashboard({ operatorName }: DashboardProps) {
           )}
         </main>
       </div>
+
+      {confirmAction && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-xl border border-border bg-card p-6 shadow-2xl">
+            <h2 className="text-base font-semibold text-foreground">
+              {confirmAction === "wipe"
+                ? "Wipe Every Data?"
+                : confirmAction === "delete-account"
+                  ? "Delete Account?"
+                  : "Logout?"}
+            </h2>
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+              {confirmAction === "wipe"
+                ? "This will permanently delete all stored scans, extracted assets, and findings."
+                : confirmAction === "delete-account"
+                  ? "This will permanently delete all stored data and sign you out of your account."
+                  : "You will be signed out of your current session."}
+            </p>
+            <div className="mt-5 space-y-2">
+              <Button
+                variant={confirmAction === "logout" ? "default" : "destructive"}
+                disabled={loading}
+                onClick={() => {
+                  if (confirmAction === "wipe") void handleWipeDataOnly();
+                  else if (confirmAction === "delete-account") void handleDeleteAccount();
+                  else void handleExitWorkspace();
+                }}
+                className="w-full"
+              >
+                {loading
+                  ? "Processing..."
+                  : confirmAction === "wipe"
+                    ? "Confirm Wipe Every Data"
+                    : confirmAction === "delete-account"
+                      ? "Confirm Delete Account"
+                      : "Confirm Logout"}
+              </Button>
+              <Button
+                variant="outline"
+                disabled={loading}
+                onClick={() => setConfirmAction(null)}
+                className="w-full"
+              >
+                Cancel
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

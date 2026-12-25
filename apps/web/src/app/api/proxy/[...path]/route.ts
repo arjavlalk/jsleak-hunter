@@ -49,6 +49,13 @@ async function proxyRequest(
   const csp = upstreamRes.headers.get("content-security-policy");
   if (csp) resHeaders.set("content-security-policy", csp);
 
+  if (upstreamRes.status === 204 || upstreamRes.status === 304) {
+    return new NextResponse(null, {
+      status: upstreamRes.status,
+      headers: resHeaders,
+    });
+  }
+
   const resBody = await upstreamRes.arrayBuffer();
   return new NextResponse(resBody, {
     status: upstreamRes.status,
