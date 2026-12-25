@@ -612,7 +612,7 @@ export function Dashboard({ operatorName }: DashboardProps) {
 
                     <div className="mt-2.5 space-y-1.5">
                       <Button
-                        variant="outline"
+                        variant="destructive"
                         size="sm"
                         disabled={loading}
                         onClick={() => {
