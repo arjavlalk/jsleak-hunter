@@ -30,6 +30,7 @@ import {
   runBrowserScan,
   runSnippetScan,
   runUploadScan,
+  wipeAccountData,
 } from "@/lib/api";
 
 type TabId = "overview" | "new-scan" | "surface" | "findings";
@@ -65,6 +66,7 @@ export function Dashboard({ operatorName }: DashboardProps) {
   const [browserUrl, setBrowserUrl] = useState("");
   const [allowedHosts, setAllowedHosts] = useState("");
   const [assetFilter, setAssetFilter] = useState<AssetType | "all">("all");
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -91,6 +93,21 @@ export function Dashboard({ operatorName }: DashboardProps) {
   const handleExitWorkspace = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
     window.location.assign("/");
+  };
+
+  const handleDeleteAccount = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      await wipeAccountData();
+      await fetch("/api/auth/logout", { method: "POST" });
+      window.location.assign("/");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to wipe account data");
+      setDeleteConfirmOpen(false);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleSelectScan = async (scanId: string) => {
@@ -551,10 +568,19 @@ export function Dashboard({ operatorName }: DashboardProps) {
                 </>
               )}
 
-              <div className="flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1">
+              <div className="flex items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1">
                 <span className="max-w-28 truncate text-xs font-medium text-foreground">
                   {operatorName}
                 </span>
+                <button
+                  type="button"
+                  onClick={() => setDeleteConfirmOpen(true)}
+                  className="rounded p-1 text-red-400 transition hover:bg-red-500/15"
+                  title="Delete Account & Wipe Data"
+                  aria-label="Delete Account & Wipe Data"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
                 <button
                   type="button"
                   onClick={() => void handleExitWorkspace()}
@@ -780,7 +806,7 @@ export function Dashboard({ operatorName }: DashboardProps) {
                       value={snippetCode}
                       onChange={(e) => setSnippetCode(e.target.value)}
                     />
-                    <Button type="submit" disabled={loading}>
+                    <Button type="submit" disabled={loading} className="w-full">
                       {loading ? "Scanning..." : "Run Scan"}
                     </Button>
                   </form>
@@ -835,7 +861,7 @@ export function Dashboard({ operatorName }: DashboardProps) {
                       placeholder="Allowed hosts (comma-separated)"
                       required
                     />
-                    <Button type="submit" disabled={loading}>
+                    <Button type="submit" disabled={loading} className="w-full">
                       {loading ? "Collecting..." : "Run Browser Scan"}
                     </Button>
                   </form>
@@ -943,6 +969,38 @@ export function Dashboard({ operatorName }: DashboardProps) {
           )}
         </main>
       </div>
+
+      {deleteConfirmOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-xl border border-border bg-card p-6 shadow-2xl">
+            <h2 className="text-base font-semibold text-foreground">
+              Delete Account & Wipe Data
+            </h2>
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+              This will permanently delete all stored scans, extracted assets, and findings, then
+              sign you out.
+            </p>
+            <div className="mt-5 space-y-2">
+              <Button
+                variant="destructive"
+                disabled={loading}
+                onClick={() => void handleDeleteAccount()}
+                className="w-full"
+              >
+                {loading ? "Wiping Data..." : "Delete Account & Wipe Every Data"}
+              </Button>
+              <Button
+                variant="outline"
+                disabled={loading}
+                onClick={() => setDeleteConfirmOpen(false)}
+                className="w-full"
+              >
+                Cancel
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -130,6 +130,13 @@ export async function deleteScan(scanId: string): Promise<void> {
   }
 }
 
+export async function wipeAccountData(): Promise<void> {
+  const res = await fetch(`${API_BASE}/account`, { method: "DELETE" });
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res));
+  }
+}
+
 export async function runSnippetScan(
   filename: string,
   content: string,

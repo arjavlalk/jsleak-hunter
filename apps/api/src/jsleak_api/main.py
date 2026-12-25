@@ -29,7 +29,7 @@ from jsleak_core.models import ScanResult, ScopeConfig, SourceFile
 from jsleak_core.reporter import export_html, export_json
 from jsleak_core.scanner import analyze_collected_files
 from pydantic import BaseModel, Field
-from sqlalchemy import desc, select
+from sqlalchemy import delete, desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from jsleak_api.browser_collector import collect_authorized_browser
@@ -201,6 +201,17 @@ async def delete_scan(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Scan not found")
     await session.delete(record)
     await session.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@app.delete("/api/v1/account", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_account_and_wipe_data(
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> Response:
+    """Wipe all stored scan data for the workspace."""
+    await session.execute(delete(ScanRecord))
+    await session.commit()
+    logger.info("workspace_data_wiped")
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

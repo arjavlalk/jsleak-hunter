@@ -111,3 +111,18 @@ async def test_api_key_enforcement(
     assert auth.status_code == 200
 
 
+async def test_delete_account_wipes_all_scans(api_client: AsyncClient) -> None:
+    await api_client.post(
+        "/api/v1/scans/snippet",
+        json={"filename": "wipe.js", "content": 'fetch("/api/v1/wipe");'},
+    )
+    before = await api_client.get("/api/v1/scans")
+    assert len(before.json()) >= 1
+
+    wipe = await api_client.delete("/api/v1/account")
+    assert wipe.status_code == 204
+
+    after = await api_client.get("/api/v1/scans")
+    assert after.json() == []
+
+
