@@ -13,6 +13,7 @@ import {
   ShieldAlert,
   Trash2,
   Upload,
+  X,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -584,9 +585,24 @@ export function Dashboard({ operatorName }: DashboardProps) {
 
         <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 p-4 lg:p-8">
           {error && (
-            <div className="flex items-center gap-2 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-400">
-              <AlertTriangle className="h-4 w-4 shrink-0" />
-              <span>{error}</span>
+            <div className="flex items-start justify-between gap-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-wide text-red-400">
+                    Request Error
+                  </div>
+                  <div className="mt-0.5 text-sm text-red-200">{error}</div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setError(null)}
+                className="rounded-md p-1 text-red-400 transition hover:bg-red-500/20 hover:text-red-200"
+                aria-label="Dismiss error"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
             </div>
           )}
 

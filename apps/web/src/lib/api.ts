@@ -78,10 +78,37 @@ export interface ScanListItem {
 
 export const API_BASE = "/api/proxy";
 
+async function extractErrorMessage(res: Response): Promise<string> {
+  const text = await res.text();
+  if (!text) return `Request failed (${res.status})`;
+  try {
+    const parsed = JSON.parse(text) as {
+      detail?: string | Array<{ loc?: Array<string | number>; msg?: string }>;
+      message?: string;
+    };
+    if (typeof parsed.detail === "string") {
+      return parsed.detail;
+    }
+    if (Array.isArray(parsed.detail) && parsed.detail.length > 0) {
+      return parsed.detail
+        .map((item) => {
+          const field = item.loc?.slice(1).join(".");
+          return field ? `${field}: ${item.msg ?? "Invalid value"}` : (item.msg ?? "Invalid input");
+        })
+        .join(" · ");
+    }
+    if (typeof parsed.message === "string") {
+      return parsed.message;
+    }
+  } catch {
+    // Plain-text response
+  }
+  return text;
+}
+
 async function handleJson<T>(res: Response): Promise<T> {
   if (!res.ok) {
-    const text = await res.text();
-    throw new Error(text || `API error ${res.status}`);
+    throw new Error(await extractErrorMessage(res));
   }
   return (await res.json()) as T;
 }
@@ -99,7 +126,7 @@ export async function fetchScan(scanId: string): Promise<ScanResult> {
 export async function deleteScan(scanId: string): Promise<void> {
   const res = await fetch(`${API_BASE}/scans/${scanId}`, { method: "DELETE" });
   if (!res.ok) {
-    throw new Error(`Failed to delete scan (${res.status})`);
+    throw new Error(await extractErrorMessage(res));
   }
 }
 
