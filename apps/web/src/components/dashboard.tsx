@@ -248,7 +248,7 @@ export function Dashboard({ operatorName }: DashboardProps) {
   return (
     <div className="flex min-h-screen bg-background text-foreground">
       {/* Left Sidebar (single place for primary navigation) */}
-      <aside className="hidden w-56 shrink-0 flex-col justify-between border-r border-border bg-card/60 p-4 lg:flex">
+      <aside className="hidden w-56 shrink-0 flex-col border-r border-border bg-card/60 p-4 lg:flex">
         <div className="space-y-6">
           <div className="flex items-center gap-2.5 px-2 pt-1">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -282,26 +282,11 @@ export function Dashboard({ operatorName }: DashboardProps) {
             })}
           </nav>
         </div>
-
-        <div className="flex items-center justify-between border-t border-border pt-3">
-          <span className="truncate px-1 text-xs font-medium text-muted-foreground">
-            {operatorName}
-          </span>
-          <button
-            type="button"
-            onClick={() => void handleExitWorkspace()}
-            className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-muted hover:text-foreground"
-            title="Sign Out"
-            aria-label="Sign Out"
-          >
-            <LogOut className="h-4 w-4" />
-          </button>
-        </div>
       </aside>
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Clean Top Bar: Search + Export Actions Only (no duplicate New Scan) */}
+        {/* Clean Top Bar: Search + Export + Operator Sign Out */}
         <header className="sticky top-0 z-20 border-b border-border bg-background/85 px-4 py-3 backdrop-blur-md lg:px-8">
           <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
             <div className="relative flex-1 sm:max-w-xs">
@@ -315,28 +300,45 @@ export function Dashboard({ operatorName }: DashboardProps) {
               />
             </div>
 
-            {activeScan && (
-              <div className="flex items-center gap-2">
-                <a
-                  href={reportDownloadUrl(activeScan.scan_id, "json")}
-                  target="_blank"
-                  rel="noreferrer"
+            <div className="flex items-center gap-2">
+              {activeScan && (
+                <>
+                  <a
+                    href={reportDownloadUrl(activeScan.scan_id, "json")}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <Button variant="outline" size="sm">
+                      <Download className="h-3.5 w-3.5" /> JSON
+                    </Button>
+                  </a>
+                  <a
+                    href={reportDownloadUrl(activeScan.scan_id, "html")}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <Button variant="outline" size="sm">
+                      <Download className="h-3.5 w-3.5" /> HTML
+                    </Button>
+                  </a>
+                </>
+              )}
+
+              <div className="flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1">
+                <span className="max-w-28 truncate text-xs font-medium text-foreground">
+                  {operatorName}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void handleExitWorkspace()}
+                  className="rounded p-1 text-muted-foreground transition hover:bg-muted hover:text-foreground"
+                  title="Sign Out"
+                  aria-label="Sign Out"
                 >
-                  <Button variant="outline" size="sm">
-                    <Download className="h-3.5 w-3.5" /> JSON
-                  </Button>
-                </a>
-                <a
-                  href={reportDownloadUrl(activeScan.scan_id, "html")}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <Button variant="outline" size="sm">
-                    <Download className="h-3.5 w-3.5" /> HTML
-                  </Button>
-                </a>
+                  <LogOut className="h-3.5 w-3.5" />
+                </button>
               </div>
-            )}
+            </div>
           </div>
 
           {/* Mobile Nav */}
