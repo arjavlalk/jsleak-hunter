@@ -3,35 +3,35 @@
 @tailwind utilities;
 
 /*
-  JSLeak Hunter 6-Stop Slate-Navy-Silver Palette:
-  #06141B | #11212D | #253745 | #4A5C6A | #9BA8AB | #CCD0CF
+  JSLeak Hunter Warm Coral-Peach-Blush Palette:
+  #FEA38E | #FFDFC2 | #FBA2AB | #F8EDE3 | #F3B5A0
 */
 :root {
-  --background: 180 5% 88%;       /* soft mist derived from #CCD0CF */
-  --foreground: 199 64% 6%;       /* #06141B */
-  --card: 180 12% 96%;            /* crisp elevated mist */
-  --card-foreground: 206 45% 12%; /* #11212D */
-  --muted: 190 7% 81%;            /* #CCD0CF */
-  --muted-foreground: 206 18% 35%;/* #4A5C6A */
-  --primary: 206 30% 21%;         /* #253745 */
-  --primary-foreground: 180 5% 96%;
-  --destructive: 0 72% 48%;
-  --destructive-foreground: 0 0% 100%;
-  --border: 192 9% 74%;           /* subtle #9BA8AB tint */
+  --background: 28 55% 93%;       /* #F8EDE3 warm ivory cream */
+  --foreground: 350 20% 14%;      /* deep espresso for crisp contrast */
+  --card: 28 60% 97%;             /* #FFF9F4 */
+  --card-foreground: 350 20% 14%;
+  --muted: 28 100% 88%;           /* #FFDFC2 soft apricot cream */
+  --muted-foreground: 10 18% 38%;
+  --primary: 11 98% 77%;          /* #FEA38E coral peach */
+  --primary-foreground: 350 20% 12%;
+  --destructive: 354 91% 68%;     /* #FBA2AB / rose alert */
+  --destructive-foreground: 350 20% 12%;
+  --border: 15 78% 79%;           /* #F3B5A0 soft terracotta peach */
 }
 
 .dark {
-  --background: 200 64% 6%;       /* #06141B */
-  --foreground: 180 4% 81%;       /* #CCD0CF */
-  --card: 206 45% 12%;            /* #11212D */
-  --card-foreground: 180 4% 81%;  /* #CCD0CF */
-  --muted: 206 30% 21%;           /* #253745 */
-  --muted-foreground: 192 9% 64%; /* #9BA8AB */
-  --primary: 180 4% 81%;          /* #CCD0CF */
-  --primary-foreground: 200 64% 6%;/* #06141B */
-  --destructive: 0 68% 52%;
-  --destructive-foreground: 0 0% 100%;
-  --border: 206 30% 21%;          /* #253745 */
+  --background: 345 14% 8%;       /* #171214 warm dark espresso */
+  --foreground: 28 55% 93%;       /* #F8EDE3 warm ivory cream */
+  --card: 345 14% 11%;            /* #20181B */
+  --card-foreground: 28 55% 93%;
+  --muted: 345 15% 17%;           /* #33252A */
+  --muted-foreground: 15 48% 74%; /* soft #F3B5A0 tint */
+  --primary: 11 98% 77%;          /* #FEA38E coral peach */
+  --primary-foreground: 345 14% 8%;
+  --destructive: 354 91% 72%;     /* #FBA2AB blush rose */
+  --destructive-foreground: 345 14% 8%;
+  --border: 345 16% 20%;          /* #3B2B30 */
 }
 
 body {

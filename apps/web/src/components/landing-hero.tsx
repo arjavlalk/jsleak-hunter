@@ -21,13 +21,13 @@ export function LandingHero() {
   }, []);
 
   return (
-    <div className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#06141B] text-[#CCD0CF]">
+    <div className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#171214] text-[#F8EDE3]">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 68% 58% at 72% 28%, rgba(155,168,171,0.2) 0%, rgba(74,92,106,0.14) 36%, rgba(17,33,45,0.45) 65%, rgba(6,20,27,1) 100%)",
+            "radial-gradient(ellipse 68% 58% at 72% 28%, rgba(254,163,142,0.22) 0%, rgba(251,162,171,0.14) 36%, rgba(32,24,27,0.55) 65%, rgba(23,18,20,1) 100%)",
         }}
       />
 
@@ -42,18 +42,18 @@ export function LandingHero() {
           className="mb-6 h-16 w-16 object-contain"
         />
 
-        <h1 className="text-4xl font-semibold tracking-tight text-[#CCD0CF] sm:text-5xl lg:text-6xl">
+        <h1 className="text-4xl font-semibold tracking-tight text-[#FFDFC2] sm:text-5xl lg:text-6xl">
           JS Surface & Secret Defense
         </h1>
 
-        <p className="mx-auto mt-4 max-w-lg text-sm text-[#9BA8AB] sm:text-base">
+        <p className="mx-auto mt-4 max-w-lg text-sm text-[#F3B5A0] sm:text-base">
           Scan JavaScript bundles for exposed routes, secrets, and source maps.
         </p>
 
         <div className="mt-8 flex justify-center">
           <a
             href="/api/auth/google"
-            className="inline-flex items-center gap-3 rounded-full bg-[#CCD0CF] px-6 py-2.5 text-sm font-semibold text-[#06141B] transition hover:bg-white"
+            className="inline-flex items-center gap-3 rounded-full bg-[#FEA38E] px-6 py-2.5 text-sm font-semibold text-[#171214] transition hover:bg-[#FFDFC2]"
           >
             <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -78,7 +78,7 @@ export function LandingHero() {
         </div>
 
         {authError && (
-          <p className="mt-5 max-w-md rounded-xl border border-[#253745] bg-[#11212D]/90 px-4 py-2.5 text-xs text-[#9BA8AB]">
+          <p className="mt-5 max-w-md rounded-xl border border-[#FBA2AB]/40 bg-[#20181B]/90 px-4 py-2.5 text-xs text-[#FBA2AB]">
             {authError}
           </p>
         )}
@@ -90,7 +90,7 @@ export function LandingHero() {
           href="https://github.com/arjavlalk/jsleak-hunter#readme"
           target="_blank"
           rel="noreferrer"
-          className="text-xs font-medium text-[#9BA8AB] transition hover:text-[#CCD0CF]"
+          className="text-xs font-medium text-[#F3B5A0] transition hover:text-[#FFDFC2]"
         >
           Docs
         </a>
