@@ -15,7 +15,6 @@ import {
   Upload,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -248,7 +247,7 @@ export function Dashboard({ operatorName }: DashboardProps) {
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
-      {/* Compact Left Sidebar */}
+      {/* Left Sidebar (single place for primary navigation) */}
       <aside className="hidden w-56 shrink-0 flex-col justify-between border-r border-border bg-card/60 p-4 lg:flex">
         <div className="space-y-6">
           <div className="flex items-center gap-2.5 px-2 pt-1">
@@ -300,11 +299,11 @@ export function Dashboard({ operatorName }: DashboardProps) {
         </div>
       </aside>
 
-      {/* Main Area */}
+      {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top Bar */}
+        {/* Clean Top Bar: Search + Export Actions Only (no duplicate New Scan) */}
         <header className="sticky top-0 z-20 border-b border-border bg-background/85 px-4 py-3 backdrop-blur-md lg:px-8">
-          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
+          <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
             <div className="relative flex-1 sm:max-w-xs">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
               <input
@@ -316,34 +315,28 @@ export function Dashboard({ operatorName }: DashboardProps) {
               />
             </div>
 
-            <div className="flex items-center gap-2">
-              {activeScan && (
-                <>
-                  <a
-                    href={reportDownloadUrl(activeScan.scan_id, "json")}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <Button variant="outline" size="sm" className="hidden sm:inline-flex">
-                      <Download className="h-3.5 w-3.5" /> JSON
-                    </Button>
-                  </a>
-                  <a
-                    href={reportDownloadUrl(activeScan.scan_id, "html")}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <Button variant="outline" size="sm" className="hidden sm:inline-flex">
-                      <Download className="h-3.5 w-3.5" /> HTML
-                    </Button>
-                  </a>
-                </>
-              )}
-              <ThemeToggle />
-              <Button size="sm" onClick={() => setTab("new-scan")}>
-                <Plus className="h-3.5 w-3.5" /> New Scan
-              </Button>
-            </div>
+            {activeScan && (
+              <div className="flex items-center gap-2">
+                <a
+                  href={reportDownloadUrl(activeScan.scan_id, "json")}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <Button variant="outline" size="sm">
+                    <Download className="h-3.5 w-3.5" /> JSON
+                  </Button>
+                </a>
+                <a
+                  href={reportDownloadUrl(activeScan.scan_id, "html")}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <Button variant="outline" size="sm">
+                    <Download className="h-3.5 w-3.5" /> HTML
+                  </Button>
+                </a>
+              </div>
+            )}
           </div>
 
           {/* Mobile Nav */}
@@ -371,17 +364,7 @@ export function Dashboard({ operatorName }: DashboardProps) {
 
           {tab === "overview" && (
             <div className="space-y-6">
-              {/* Header + Active Target */}
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h1 className="text-lg font-semibold tracking-tight">Overview</h1>
-                {activeScan && (
-                  <span className="text-xs text-muted-foreground">
-                    Active: <code className="text-foreground">{activeScan.target}</code>
-                  </span>
-                )}
-              </div>
-
-              {/* Minimal 4-Column Metric Strip */}
+              {/* 4-Column Metric Strip */}
               <div className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card sm:grid-cols-4 sm:divide-x sm:divide-y-0">
                 <div className="p-4">
                   <div className="text-xs text-muted-foreground">Files</div>
@@ -409,11 +392,11 @@ export function Dashboard({ operatorName }: DashboardProps) {
                 </div>
               </div>
 
-              {/* Clean 2-Column Split: Scans Feed + Surface Summary */}
+              {/* Scans Feed + Surface Summary */}
               <div className="grid gap-6 lg:grid-cols-3">
                 <div className="rounded-xl border border-border bg-card lg:col-span-2">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
-                    <span className="text-sm font-medium">Scans ({filteredScans.length})</span>
+                    <span className="text-sm font-medium">Scans</span>
                     <div className="flex gap-1">
                       {(["all", "snippet", "upload", "browser"] as const).map((m) => (
                         <button
@@ -438,47 +421,52 @@ export function Dashboard({ operatorName }: DashboardProps) {
                     </div>
                   ) : (
                     <div className="divide-y divide-border">
-                      {filteredScans.map((s) => (
-                        <div
-                          key={s.scan_id}
-                          className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 transition hover:bg-muted/30"
-                        >
-                          <div className="min-w-0">
-                            <button
-                              type="button"
-                              onClick={() => void handleSelectScan(s.scan_id)}
-                              className="truncate text-sm font-medium text-foreground hover:underline"
-                            >
-                              {s.target}
-                            </button>
-                            <div className="text-xs text-muted-foreground">
-                              {s.mode} · {s.unique_files} files · {s.total_assets} assets
+                      {filteredScans.map((s) => {
+                        const isSelected = activeScan?.scan_id === s.scan_id;
+                        return (
+                          <div
+                            key={s.scan_id}
+                            className={`flex flex-wrap items-center justify-between gap-2 px-4 py-3 transition ${
+                              isSelected ? "bg-muted/40" : "hover:bg-muted/20"
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <button
+                                type="button"
+                                onClick={() => void handleSelectScan(s.scan_id)}
+                                className="truncate text-sm font-medium text-foreground hover:underline"
+                              >
+                                {s.target}
+                              </button>
+                              <div className="text-xs text-muted-foreground">
+                                {s.mode} · {s.unique_files} files · {s.total_assets} assets
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              {s.likely_sensitive_count > 0 ? (
+                                <Badge variant="danger">{s.likely_sensitive_count} sensitive</Badge>
+                              ) : (
+                                <Badge variant="muted">clean</Badge>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => void handleDeleteScan(s.scan_id)}
+                                className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                                aria-label={`Delete ${s.target}`}
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
                             </div>
                           </div>
-                          <div className="flex items-center gap-2">
-                            {s.likely_sensitive_count > 0 ? (
-                              <Badge variant="danger">{s.likely_sensitive_count} sensitive</Badge>
-                            ) : (
-                              <Badge variant="muted">clean</Badge>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => void handleDeleteScan(s.scan_id)}
-                              className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-                              aria-label={`Delete ${s.target}`}
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                 </div>
 
                 <div className="rounded-xl border border-border bg-card">
                   <div className="border-b border-border px-4 py-3 text-sm font-medium">
-                    Surface Breakdown
+                    Surface
                   </div>
                   <div className="divide-y divide-border">
                     {(
@@ -510,31 +498,28 @@ export function Dashboard({ operatorName }: DashboardProps) {
 
           {tab === "new-scan" && (
             <div className="mx-auto max-w-2xl space-y-4">
-              <div className="flex items-center justify-between">
-                <h1 className="text-lg font-semibold tracking-tight">New Scan</h1>
-                <div className="inline-flex rounded-lg border border-border bg-card p-1">
-                  {(
-                    [
-                      ["snippet", "Snippet", FileCode2],
-                      ["upload", "Upload", Upload],
-                      ["browser", "Browser", Globe],
-                    ] as const
-                  ).map(([mode, label, Icon]) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      onClick={() => setScanMode(mode)}
-                      className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition ${
-                        scanMode === mode
-                          ? "bg-primary text-primary-foreground"
-                          : "text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      <Icon className="h-3.5 w-3.5" />
-                      <span>{label}</span>
-                    </button>
-                  ))}
-                </div>
+              <div className="inline-flex rounded-lg border border-border bg-card p-1">
+                {(
+                  [
+                    ["snippet", "Snippet", FileCode2],
+                    ["upload", "Upload", Upload],
+                    ["browser", "Browser", Globe],
+                  ] as const
+                ).map(([mode, label, Icon]) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => setScanMode(mode)}
+                    className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                      scanMode === mode
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    <span>{label}</span>
+                  </button>
+                ))}
               </div>
 
               <div className="rounded-xl border border-border bg-card p-5">
@@ -605,24 +590,21 @@ export function Dashboard({ operatorName }: DashboardProps) {
 
           {tab === "surface" && (
             <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h1 className="text-lg font-semibold tracking-tight">Surface</h1>
-                <div className="flex flex-wrap gap-1">
-                  {(["all", "api_route", "url", "domain", "source_map"] as const).map((t) => (
-                    <button
-                      key={t}
-                      type="button"
-                      onClick={() => setAssetFilter(t)}
-                      className={`rounded-md px-2.5 py-1 text-xs transition ${
-                        assetFilter === t
-                          ? "bg-primary text-primary-foreground"
-                          : "border border-border bg-card text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      {t}
-                    </button>
-                  ))}
-                </div>
+              <div className="flex flex-wrap gap-1">
+                {(["all", "api_route", "url", "domain", "source_map"] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setAssetFilter(t)}
+                    className={`rounded-md px-2.5 py-1 text-xs transition ${
+                      assetFilter === t
+                        ? "bg-primary text-primary-foreground"
+                        : "border border-border bg-card text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {t}
+                  </button>
+                ))}
               </div>
 
               {!activeScan || groupedAssets.size === 0 ? (
@@ -660,12 +642,6 @@ export function Dashboard({ operatorName }: DashboardProps) {
 
           {tab === "findings" && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h1 className="text-lg font-semibold tracking-tight">
-                  Findings ({filteredFindings.length})
-                </h1>
-              </div>
-
               {!activeScan || filteredFindings.length === 0 ? (
                 <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
                   No findings.
