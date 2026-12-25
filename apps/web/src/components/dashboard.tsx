@@ -12,7 +12,6 @@ import {
   Plus,
   Search,
   ShieldAlert,
-  ShieldCheck,
   Trash2,
   Upload,
 } from "lucide-react";
@@ -250,9 +249,12 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
       <aside className="hidden w-60 shrink-0 flex-col justify-between border-r border-border bg-card/80 p-4 lg:flex">
         <div className="space-y-6">
           <div className="flex items-center gap-2.5 px-2 pt-1">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-              <ShieldCheck className="h-4 w-4" />
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo-transparent.png"
+              alt="JSLeak Hunter"
+              className="h-8 w-8 shrink-0 object-contain"
+            />
             <span className="text-sm font-bold tracking-tight">JSLeak Hunter</span>
           </div>
 
