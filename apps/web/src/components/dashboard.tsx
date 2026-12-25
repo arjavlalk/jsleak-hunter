@@ -38,7 +38,6 @@ type TabId = "overview" | "new-scan" | "surface" | "findings" | "reports";
 
 interface DashboardProps {
   operatorName: string;
-  onExitWorkspace: () => void;
 }
 
 const SAMPLE_SNIPPET = `const API_BASE = "https://api.example.test/v1";
@@ -48,7 +47,7 @@ export async function loadUser(id) {
 //# sourceMappingURL=app.bundle.js.map
 `;
 
-export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
+export function Dashboard({ operatorName }: DashboardProps) {
   const [tab, setTab] = useState<TabId>("overview");
   const [scans, setScans] = useState<ScanListItem[]>([]);
   const [activeScan, setActiveScan] = useState<ScanResult | null>(null);
@@ -73,7 +72,7 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
         if (!active) return;
         setError(null);
         setScans(list);
-        if (list.length > 0 && !activeScan) {
+        if (list.length > 0) {
           const detail = await fetchScan(list[0].scan_id);
           if (active) setActiveScan(detail);
         }
@@ -86,7 +85,12 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
     return () => {
       active = false;
     };
-  }, [activeScan]);
+  }, []);
+
+  const handleExitWorkspace = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    window.location.href = "/";
+  };
 
   const handleSelectScan = async (scanId: string) => {
     setLoading(true);
@@ -285,7 +289,7 @@ export function Dashboard({ operatorName, onExitWorkspace }: DashboardProps) {
           <span className="truncate text-xs font-semibold">{operatorName}</span>
           <button
             type="button"
-            onClick={onExitWorkspace}
+            onClick={() => void handleExitWorkspace()}
             className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-muted hover:text-foreground"
             title="Sign Out"
             aria-label="Sign Out"
