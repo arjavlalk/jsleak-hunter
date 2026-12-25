@@ -2,35 +2,40 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+  JSLeak Hunter 6-Stop Slate-Navy-Silver Palette:
+  #06141B | #11212D | #253745 | #4A5C6A | #9BA8AB | #CCD0CF
+*/
 :root {
-  --background: 210 40% 98%;
-  --foreground: 222 47% 11%;
-  --card: 0 0% 100%;
-  --card-foreground: 222 47% 11%;
-  --muted: 210 40% 94%;
-  --muted-foreground: 215 16% 42%;
-  --primary: 199 89% 42%;
-  --primary-foreground: 0 0% 100%;
-  --destructive: 0 84% 55%;
+  --background: 180 5% 88%;       /* soft mist derived from #CCD0CF */
+  --foreground: 199 64% 6%;       /* #06141B */
+  --card: 180 12% 96%;            /* crisp elevated mist */
+  --card-foreground: 206 45% 12%; /* #11212D */
+  --muted: 190 7% 81%;            /* #CCD0CF */
+  --muted-foreground: 206 18% 35%;/* #4A5C6A */
+  --primary: 206 30% 21%;         /* #253745 */
+  --primary-foreground: 180 5% 96%;
+  --destructive: 0 72% 48%;
   --destructive-foreground: 0 0% 100%;
-  --border: 214 32% 88%;
+  --border: 192 9% 74%;           /* subtle #9BA8AB tint */
 }
 
 .dark {
-  --background: 222 47% 7%;
-  --foreground: 210 40% 96%;
-  --card: 222 47% 10%;
-  --card-foreground: 210 40% 96%;
-  --muted: 217 33% 16%;
-  --muted-foreground: 215 20% 65%;
-  --primary: 199 89% 54%;
-  --primary-foreground: 222 47% 7%;
-  --destructive: 0 72% 51%;
+  --background: 200 64% 6%;       /* #06141B */
+  --foreground: 180 4% 81%;       /* #CCD0CF */
+  --card: 206 45% 12%;            /* #11212D */
+  --card-foreground: 180 4% 81%;  /* #CCD0CF */
+  --muted: 206 30% 21%;           /* #253745 */
+  --muted-foreground: 192 9% 64%; /* #9BA8AB */
+  --primary: 180 4% 81%;          /* #CCD0CF */
+  --primary-foreground: 200 64% 6%;/* #06141B */
+  --destructive: 0 68% 52%;
   --destructive-foreground: 0 0% 100%;
-  --border: 217 33% 18%;
+  --border: 206 30% 21%;          /* #253745 */
 }
 
 body {
   background-color: hsl(var(--background));
   color: hsl(var(--foreground));
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }

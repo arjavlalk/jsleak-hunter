@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 
 export function ThemeToggle() {
-  const [dark, setDark] = useState(true);
+  const [dark, setDark] = useState(false);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -22,8 +22,9 @@ export function ThemeToggle() {
       size="sm"
       onClick={() => setDark((prev) => !prev)}
       aria-label="Toggle color theme"
+      className="rounded-full"
     >
-      {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+      {dark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
       <span>{dark ? "Light" : "Dark"}</span>
     </Button>
   );
