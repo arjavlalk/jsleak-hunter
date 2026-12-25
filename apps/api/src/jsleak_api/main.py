@@ -4,12 +4,22 @@ from __future__ import annotations
 
 import hashlib
 import logging
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, File, Form, HTTPException, Response, UploadFile, status
+from fastapi import (
+    Depends,
+    FastAPI,
+    File,
+    Form,
+    HTTPException,
+    Request,
+    Response,
+    UploadFile,
+    status,
+)
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from jsleak_core import __version__
@@ -51,6 +61,18 @@ app.add_middleware(
     allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", "Authorization"],
 )
+
+
+@app.middleware("http")
+async def add_security_headers(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    if request.url.path.startswith("/api/"):
+        response.headers.setdefault("Cache-Control", "no-store")
+    return response
 
 
 class ScanListItem(BaseModel):
@@ -227,17 +249,30 @@ async def scan_upload(
             continue
 
         total_seen += 1
-        raw_bytes = await upload.read()
-        total_bytes += len(raw_bytes)
-        if total_bytes > settings.max_upload_bytes:
-            raise HTTPException(
-                status_code=status.HTTP_413_CONTENT_TOO_LARGE,
-                detail="Total upload payload exceeds maximum allowed size",
-            )
+        chunks: list[bytes] = []
+        file_bytes = 0
+        oversized_file = False
+        while True:
+            chunk = await upload.read(64 * 1024)
+            if not chunk:
+                break
+            file_bytes += len(chunk)
+            total_bytes += len(chunk)
+            if total_bytes > settings.max_upload_bytes:
+                raise HTTPException(
+                    status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+                    detail="Total upload payload exceeds maximum allowed size",
+                )
+            if file_bytes > settings.max_file_bytes:
+                oversized_file = True
+                break
+            chunks.append(chunk)
 
-        if len(raw_bytes) > settings.max_file_bytes:
+        if oversized_file:
             skipped_oversized += 1
             continue
+
+        raw_bytes = b"".join(chunks)
 
         sha256 = hashlib.sha256(raw_bytes).hexdigest()
         if sha256 in seen_hashes:
@@ -328,5 +363,8 @@ async def download_html_report(
     result = ScanResult.model_validate_json(record.result_json)
     return HTMLResponse(
         content=export_html(result),
-        headers={"Content-Disposition": f'attachment; filename="jsleak-{scan_id}.html"'},
+        headers={
+            "Content-Disposition": f'attachment; filename="jsleak-{scan_id}.html"',
+            "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+        },
     )

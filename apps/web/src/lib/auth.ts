@@ -11,7 +11,14 @@ export const SESSION_COOKIE = "jsleak_session";
 export const OAUTH_STATE_COOKIE = "jsleak_oauth_state";
 
 function getSecret(): string {
-  return process.env.AUTH_SECRET || "dev-only-insecure-fallback-change-in-prod";
+  const secret = process.env.AUTH_SECRET;
+  if (!secret) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("AUTH_SECRET environment variable must be set in production");
+    }
+    return "dev-only-insecure-fallback";
+  }
+  return secret;
 }
 
 function sign(payloadB64: string): string {
